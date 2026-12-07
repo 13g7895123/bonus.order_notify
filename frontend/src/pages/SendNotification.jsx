@@ -2,7 +2,136 @@ import React, { useState, useEffect, useRef } from 'react';
 import { api } from '../services/api';
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
-import { Send, CheckCircle, AlertCircle, Upload, Users, Info, Settings, X, Eye, Search, Download } from 'lucide-react';
+import { Send, CheckCircle, AlertCircle, Upload, Users, Info, Settings, X, Eye, Search, Download, Play, Image as ImageIcon } from 'lucide-react';
+
+const LinePreviewBubble = ({ htmlContent, mediaList = [] }) => {
+    const hasText = Boolean(htmlContent && htmlContent.trim().length > 0);
+    const hasMedia = Array.isArray(mediaList) && mediaList.length > 0;
+
+    if (!hasText && !hasMedia) {
+        return (
+            <div style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
+                （此範本無內容）
+            </div>
+        );
+    }
+
+    return (
+        <div style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'flex-start',
+            gap: '8px',
+            padding: '12px',
+            borderRadius: '10px',
+            backgroundColor: '#0f172a',
+            border: '1px solid var(--border-color)'
+        }}>
+            {hasText && (
+                <div
+                    style={{
+                        maxWidth: '92%',
+                        padding: '10px 14px',
+                        borderRadius: '14px',
+                        borderTopLeftRadius: '4px',
+                        backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                        border: '1px solid rgba(16, 185, 129, 0.32)',
+                        whiteSpace: 'pre-wrap',
+                        lineHeight: '1.6',
+                        fontSize: '0.92rem'
+                    }}
+                    dangerouslySetInnerHTML={{ __html: htmlContent }}
+                />
+            )}
+
+            {hasMedia && mediaList.map((m, idx) => {
+                const thumbSrc = m.preview_url || m.url;
+                const isVideo = m.type === 'video';
+                return (
+                    <a
+                        key={m.id || idx}
+                        href={m.url || thumbSrc}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={m.original_name ? `檢視原檔：${m.original_name}` : '檢視媒體原檔'}
+                        style={{
+                            position: 'relative',
+                            display: 'block',
+                            width: '210px',
+                            maxWidth: '100%',
+                            borderRadius: '12px',
+                            overflow: 'hidden',
+                            border: '1px solid var(--border-color)',
+                            backgroundColor: 'var(--bg-secondary)',
+                            textDecoration: 'none'
+                        }}
+                    >
+                        {thumbSrc ? (
+                            <img
+                                src={thumbSrc}
+                                alt={m.original_name || (isVideo ? '影片預覽' : '圖片預覽')}
+                                style={{
+                                    width: '100%',
+                                    maxHeight: '170px',
+                                    objectFit: 'cover',
+                                    display: 'block'
+                                }}
+                            />
+                        ) : (
+                            <div style={{
+                                height: '100px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                color: 'var(--text-secondary)',
+                                fontSize: '0.8rem'
+                            }}>
+                                無法載入縮圖
+                            </div>
+                        )}
+                        {isVideo && (
+                            <div style={{
+                                position: 'absolute',
+                                inset: 0,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                backgroundColor: 'rgba(15, 23, 42, 0.35)'
+                            }}>
+                                <div style={{
+                                    width: '40px',
+                                    height: '40px',
+                                    borderRadius: '50%',
+                                    backgroundColor: 'rgba(0, 0, 0, 0.72)',
+                                    border: '1px solid rgba(255, 255, 255, 0.7)',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    color: 'white'
+                                }}>
+                                    <Play size={18} fill="white" />
+                                </div>
+                                <span style={{
+                                    position: 'absolute',
+                                    bottom: '6px',
+                                    right: '6px',
+                                    padding: '2px 6px',
+                                    borderRadius: '4px',
+                                    backgroundColor: 'rgba(0, 0, 0, 0.72)',
+                                    color: 'white',
+                                    fontSize: '0.7rem',
+                                    fontWeight: '600'
+                                }}>
+                                    影片
+                                </span>
+                            </div>
+                        )}
+                    </a>
+                );
+            })}
+        </div>
+    );
+};
 
 const RESULT_TONES = {
     success: { bg: 'rgba(16, 185, 129, 0.1)', color: 'var(--success)', border: 'var(--success)' },
@@ -380,6 +509,10 @@ const SendNotification = () => {
         return '';
     };
 
+    const selectedTmplObj = templates.find(t => String(t.id) === String(selectedTemplate));
+    const selectedMedia = Array.isArray(selectedTmplObj?.media) ? selectedTmplObj.media : [];
+    const hasSelectedText = Boolean(selectedTmplObj?.content && selectedTmplObj.content.trim().length > 0);
+
     return (
         <div>
             <style>{`
@@ -398,6 +531,8 @@ const SendNotification = () => {
                     padding: 2rem;
                     border-radius: 12px;
                     width: 90%; max-width: 600px;
+                    max-height: 90vh;
+                    overflow-y: auto;
                     border: 1px solid var(--border-color);
                     box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
                 }
@@ -414,7 +549,23 @@ const SendNotification = () => {
                         </div>
 
                         <div style={{ marginBottom: '1.5rem' }}>
-                            <p style={{ marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>您即將發送通知給 <strong>{selectedCustomers.length}</strong> 位客戶。</p>
+                            <p style={{ marginBottom: '0.5rem', color: 'var(--text-secondary)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
+                                <span>您即將發送通知給 <strong>{selectedCustomers.length}</strong> 位客戶。</span>
+                                <span style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '4px',
+                                    padding: '2px 10px',
+                                    borderRadius: '999px',
+                                    fontSize: '0.82rem',
+                                    fontWeight: '600',
+                                    backgroundColor: selectedMedia.length > 0 ? 'rgba(59, 130, 246, 0.18)' : 'rgba(255, 255, 255, 0.06)',
+                                    color: selectedMedia.length > 0 ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                                    border: `1px solid ${selectedMedia.length > 0 ? 'rgba(59, 130, 246, 0.35)' : 'var(--border-color)'}`
+                                }}>
+                                    <ImageIcon size={13} /> 本次附帶 {selectedMedia.length} 個媒體
+                                </span>
+                            </p>
                             {importData && (() => {
                                 const matchedIds = new Set((importData.matched || []).map(m => Number(m.id)));
                                 const unmatchedCount = selectedCustomers.filter(cid => !matchedIds.has(Number(cid))).length;
@@ -446,15 +597,12 @@ const SendNotification = () => {
                             <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>以下是預覽 (以第一位選取者 <strong>{getPreviewUserName()}</strong> 為例)：</p>
                         </div>
 
-                        <div style={{
-                            padding: '1.5rem',
-                            backgroundColor: 'rgba(255,255,255,0.05)',
-                            borderRadius: '8px',
-                            marginBottom: '2rem',
-                            border: '1px solid var(--border-color)',
-                            whiteSpace: 'pre-wrap',
-                            lineHeight: '1.6'
-                        }} dangerouslySetInnerHTML={{ __html: getPreviewContent(false) }} />
+                        <div style={{ marginBottom: '2rem' }}>
+                            <LinePreviewBubble
+                                htmlContent={hasSelectedText ? getPreviewContent(false) : ''}
+                                mediaList={selectedMedia}
+                            />
+                        </div>
 
                         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem' }}>
                             <Button variant="secondary" onClick={() => setShowPreviewModal(false)}>取消</Button>
@@ -494,7 +642,9 @@ const SendNotification = () => {
                             >
                                 <option value="">-- 請選擇範本 --</option>
                                 {templates.map(t => (
-                                    <option key={t.id} value={t.id}>{t.name}</option>
+                                    <option key={t.id} value={t.id}>
+                                        {t.name}{Array.isArray(t.media) && t.media.length > 0 ? `（含 ${t.media.length} 個媒體）` : ''}
+                                    </option>
                                 ))}
                             </select>
                         </div>
@@ -565,11 +715,18 @@ const SendNotification = () => {
                         )}
 
                         {selectedTemplate && (
-                            <div style={{ padding: '1rem', backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: '8px' }}>
-                                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>內容預覽 (顯示)：</div>
-                                <div
-                                    style={{ whiteSpace: 'pre-wrap', lineHeight: '1.6' }}
-                                    dangerouslySetInnerHTML={{ __html: getPreviewContent(true) }}
+                            <div style={{ padding: '1rem', backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem' }}>
+                                    <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>LINE 訊息預覽：</span>
+                                    {selectedMedia.length > 0 && (
+                                        <span style={{ fontSize: '0.75rem', color: 'var(--accent-primary)', fontWeight: '600' }}>
+                                            附帶 {selectedMedia.length} 個媒體
+                                        </span>
+                                    )}
+                                </div>
+                                <LinePreviewBubble
+                                    htmlContent={hasSelectedText ? getPreviewContent(true) : ''}
+                                    mediaList={selectedMedia}
                                 />
                             </div>
                         )}
@@ -742,6 +899,7 @@ const SendNotification = () => {
                                     <div style={{ fontWeight: '600' }}>位收件者</div>
                                     <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
                                         {variables.length > 0 ? `使用 ${variables.length} 個自訂變數` : '無自訂變數'}
+                                        {selectedMedia.length > 0 ? ` · 附帶 ${selectedMedia.length} 個媒體` : ''}
                                     </div>
                                 </div>
                             </div>

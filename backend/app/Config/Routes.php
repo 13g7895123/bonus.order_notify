@@ -19,6 +19,11 @@ $routes->group('api', ['namespace' => 'App\Controllers\Api'], function ($routes)
     $routes->post('auth/impersonate/(:num)', 'Auth::impersonate/$1');
     $routes->post('auth/stop-impersonate', 'Auth::stopImpersonate');
 
+    // Media（圖片／影片上傳、列表、刪除）
+    $routes->get('media', 'Media::index');
+    $routes->post('media', 'Media::upload');
+    $routes->delete('media/(:num)', 'Media::delete/$1');
+
     // Templates
     $routes->get('templates', 'Templates::index');
     $routes->post('templates', 'Templates::create');

@@ -45,6 +45,9 @@ backend/writable/uploads/*
 !backend/writable/**/index.html
 !backend/writable/**/.htaccess
 
+# 上傳的媒體檔（由 nginx 以 /media/ 直接提供，不入版控）
+backend/public/media/
+
 # PHP
 *.phar
 

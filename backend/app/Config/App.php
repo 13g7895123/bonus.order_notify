@@ -19,6 +19,15 @@ class App extends BaseConfig
     public string $baseURL = 'http://localhost:8080/';
 
     /**
+     * 使用者上傳的圖片／影片對外公開的根網址，可由 .env 的
+     * `app.mediaBaseURL` 覆寫。LINE Messaging API 要求媒體網址必須是
+     * 公開的 HTTPS，因此發送含媒體的通知時會檢查此設定。
+     *
+     * E.g. https://notify.example.com
+     */
+    public string $mediaBaseURL = '';
+
+    /**
      * Allowed Hostnames in the Site URL other than the hostname in the baseURL.
      * If you want to accept multiple Hostnames, set this.
      *

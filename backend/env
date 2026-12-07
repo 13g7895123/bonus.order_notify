@@ -26,6 +26,9 @@
 # app.forceGlobalSecureRequests = false
 # app.CSPEnabled = false
 
+# 使用者上傳媒體的公開根網址（LINE 圖片／影片必須是公開 HTTPS）
+# app.mediaBaseURL = 'https://your-public-domain.example.com'
+
 #--------------------------------------------------------------------
 # DATABASE
 #--------------------------------------------------------------------

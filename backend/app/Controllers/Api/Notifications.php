@@ -3,6 +3,7 @@
 namespace App\Controllers\Api;
 
 use CodeIgniter\RESTful\ResourceController;
+use App\Libraries\MediaService;
 use App\Traits\AuthTrait;
 
 class Notifications extends ResourceController
@@ -129,6 +130,55 @@ class Notifications extends ResourceController
             return $this->failNotFound('Template not found');
         }
 
+        // ── 範本附帶的媒體 ────────────────────────────────────────────────
+        // media_json 是有序媒體 id 陣列，對每位收件人都相同，先解析並驗證一次。
+        // 舊範本沒有 media_json（NULL），mediaIds 為空，行為與改動前完全相同。
+        $templateMediaIds = MediaService::mediaIdsFromTemplate($template['media_json'] ?? null);
+        if (count($templateMediaIds) > MediaService::MAX_PER_TEMPLATE) {
+            return $this->fail('範本附加的媒體超過 ' . MediaService::MAX_PER_TEMPLATE . ' 個，請先調整範本', 400);
+        }
+
+        $mediaMessages  = [];
+        $mediaSnapshot  = [];
+        $mediaHash      = MediaService::mediaHash($templateMediaIds);
+        $templateContent = (string) ($template['content'] ?? '');
+
+        if (trim($templateContent) === '' && $templateMediaIds === []) {
+            return $this->fail('此範本沒有文字也沒有媒體，請先編輯範本後再發送', 400);
+        }
+
+        if ($templateMediaIds !== []) {
+            try {
+                $mediaRows = MediaService::resolveOwned($userId, $templateMediaIds);
+            } catch (\RuntimeException $e) {
+                $this->sendLog('warning', 'Rejected: template media missing: ' . $e->getMessage());
+                return $this->fail('範本附帶的媒體已不存在，請重新編輯範本後再發送', 400);
+            }
+
+            if (!MediaService::isConfigured()) {
+                $this->sendLog('warning', 'Rejected: template has media but app.mediaBaseURL is not a configured https URL');
+                return $this->fail('範本包含圖片或影片，但系統尚未設定媒體公開網址 app.mediaBaseURL（必須為 https），LINE 無法下載媒體，已拒絕發送。請聯絡管理員設定後再試。', 400);
+            }
+
+            foreach ($mediaRows as $media) {
+                if (empty($media['preview_path'])) {
+                    $this->sendLog('warning', 'Rejected: media id=' . $media['id'] . ' has no preview_path');
+                    return $this->fail('範本附帶的媒體缺少預覽圖，請重新上傳該媒體', 400);
+                }
+
+                $mediaMessages[] = [
+                    'type'                => $media['type'] === 'video' ? 'video' : 'image',
+                    'originalContentUrl' => MediaService::urlFor($media['original_path']),
+                    'previewImageUrl'    => MediaService::urlFor($media['preview_path']),
+                ];
+            }
+
+            $mediaSnapshot = MediaService::snapshot($mediaRows);
+            $this->sendLog('info', 'Template media: ids=' . implode(',', $templateMediaIds)
+                . ' media_hash=' . $mediaHash);
+        }
+        // ─────────────────────────────────────────────────────────────────
+
         $sentCount     = 0;
         $skippedCount  = 0;
         $abortedCount  = 0;     // 月額度用完後未送出的筆數
@@ -165,7 +215,7 @@ class Notifications extends ResourceController
                 $lineUser = $db->table('line_users')->where('line_uid', $customer['line_uid'])->where('user_id', $userId)->get()->getRowArray();
                 $displayName = $customer['custom_name'] ?: ($lineUser['display_name'] ?? 'Customer');
 
-                $content = $template['content'];
+                $content = (string) ($template['content'] ?? '');
 
                 // 1. Replace System Variable {{name}}
                 $content = str_replace('{{name}}', $displayName, $content);
@@ -176,17 +226,24 @@ class Notifications extends ResourceController
                 }
 
                 // ── Deduplication check ─────────────────────────────────────
-                // If the same customer already received the same content today, skip
-                $existingMsg = $db->table('messages')
+                // 同客戶、同一天、同文字＋同媒體才視為重複。
+                // media_hash 為 NULL 代表沒有媒體，沿用舊資料「只比對文字」的行為。
+                $dedupQuery = $db->table('messages')
                     ->select('id, created_at')
                     ->where('user_id', $userId)
                     ->where('customer_id', $customer['id'])
                     ->where('content', $content)
                     ->where('sender', 'system')
                     ->where('created_at >=', $todayStart)
-                    ->where('created_at <=', $todayEnd)
-                    ->limit(1)
-                    ->get()->getRowArray();
+                    ->where('created_at <=', $todayEnd);
+
+                if ($mediaHash === null) {
+                    $dedupQuery->where('media_hash', null);
+                } else {
+                    $dedupQuery->where('media_hash', $mediaHash);
+                }
+
+                $existingMsg = $dedupQuery->limit(1)->get()->getRowArray();
 
                 if ($existingMsg) {
                     $skippedCount++;
@@ -224,8 +281,17 @@ class Notifications extends ResourceController
                     continue;
                 }
 
+                // LINE push：文字（可空）＋媒體（最多 4 則），合計 ≤ 5
+                $lineMessages = [];
+                if (trim($content) !== '') {
+                    $lineMessages[] = ['type' => 'text', 'text' => $content];
+                }
+                foreach ($mediaMessages as $mediaMessage) {
+                    $lineMessages[] = $mediaMessage;
+                }
+
                 // Call LINE Message API
-                $lineResult = $this->sendLineMessage($accessToken, $customer['line_uid'], $content);
+                $lineResult = $this->sendLineMessages($accessToken, $customer['line_uid'], $lineMessages);
 
                 $success = $lineResult['success'];
 
@@ -238,6 +304,7 @@ class Notifications extends ResourceController
                         'customer_id' => $customer['id'],
                         'sender' => 'system',
                         'content' => $content,
+                        'media_hash' => $mediaHash,
                         'created_at' => date('Y-m-d H:i:s')
                     ]);
                 }
@@ -295,6 +362,7 @@ class Notifications extends ResourceController
             'template_id'           => $template['id'],
             'template_name'         => $template['name'],
             'template_content'      => $template['content'],
+            'template_media_json'   => $mediaSnapshot !== [] ? json_encode($mediaSnapshot, JSON_UNESCAPED_UNICODE) : null,
             'variable_defaults_json' => json_encode((array)$globalVariables, JSON_UNESCAPED_UNICODE),
             'recipients_selected'   => count($recipients),
             'recipients_sent'       => $sentCount,
@@ -658,7 +726,10 @@ class Notifications extends ResourceController
     }
 
     /**
-     * Send message via LINE Messaging API
+     * Send one or more messages via LINE Messaging API push endpoint.
+     *
+     * $messages is the LINE message object list: an optional text message
+     * followed by image/video messages (max 5 objects per push).
      *
      * Always returns a diagnostic-rich array:
      *   success   bool
@@ -666,18 +737,31 @@ class Notifications extends ResourceController
      *   error     string short human-readable reason
      *   detail    string full response body / curl error (for error_detail column)
      */
-    private function sendLineMessage(string $accessToken, string $lineUserId, string $message): array
+    private function sendLineMessages(string $accessToken, string $lineUserId, array $messages): array
     {
         $url = 'https://api.line.me/v2/bot/message/push';
 
+        if ($messages === []) {
+            return [
+                'success'   => false,
+                'http_code' => 0,
+                'error'     => '沒有可發送的訊息內容（文字與媒體皆為空）',
+                'detail'    => 'empty messages array',
+            ];
+        }
+
+        if (count($messages) > 5) {
+            return [
+                'success'   => false,
+                'http_code' => 0,
+                'error'     => 'LINE 單次 push 最多只能包含 5 則訊息（文字＋媒體）',
+                'detail'    => 'messages count=' . count($messages),
+            ];
+        }
+
         $data = [
             'to' => $lineUserId,
-            'messages' => [
-                [
-                    'type' => 'text',
-                    'text' => $message
-                ]
-            ]
+            'messages' => array_values($messages)
         ];
 
         $ch = curl_init($url);
@@ -735,7 +819,7 @@ class Notifications extends ResourceController
 
         // Map the common status codes to an actionable hint.
         $hint = match ($httpCode) {
-            400 => 'line_uid 無效或對方未加官方帳號為好友／已封鎖',
+            400 => 'line_uid 無效或對方未加官方帳號為好友／已封鎖；若訊息含圖片或影片，請確認媒體網址可公開存取，且格式與大小符合 LINE 限制',
             401 => 'Channel Access Token 無效、過期或被撤銷',
             403 => '此 Channel 沒有推播權限（方案或權限設定問題）',
             429 => $quotaExceeded ? '已達 LINE 推播訊息額度上限' : 'LINE 發送頻率過高（限流），請稍後重試',

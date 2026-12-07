@@ -2,10 +2,25 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { api } from '../services/api';
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
+import MediaThumbnail from '../components/MediaThumbnail';
 import {
     BarChart2, Users, RefreshCw, AlertOctagon, CheckCircle, XCircle, Calendar, Pause, Play, Search,
-    ChevronDown, ChevronRight, FileText, AlertCircle, Info, X, Eye
+    ChevronDown, ChevronRight, FileText, AlertCircle, Info, X, Eye, Image as ImageIcon
 } from 'lucide-react';
+
+function parseTemplateMedia(raw) {
+    if (!raw) return [];
+    if (Array.isArray(raw)) return raw;
+    if (typeof raw === 'string') {
+        try {
+            const parsed = JSON.parse(raw);
+            return Array.isArray(parsed) ? parsed : [];
+        } catch {
+            return [];
+        }
+    }
+    return [];
+}
 
 const MODES = [
     { value: 'all',        label: '全部' },
@@ -98,6 +113,7 @@ const SendDetailModal = ({ user, mode, month, onClose }) => {
                                 const expanded = expandedIds.has(log.id);
                                 const varDefaults = log.variable_defaults || {};
                                 const hasVars = Object.keys(varDefaults).length > 0;
+                                const mediaList = parseTemplateMedia(log.template_media_json);
                                 return (
                                     <div key={log.id} style={{
                                         border: '1px solid var(--border-color)', borderRadius: '10px',
@@ -119,6 +135,16 @@ const SendDetailModal = ({ user, mode, month, onClose }) => {
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.9rem' }}>
                                                     <FileText size={13} /> {log.template_name || '（已刪除）'}
                                                 </div>
+                                                {mediaList.length > 0 && (
+                                                    <div style={{
+                                                        display: 'inline-flex', alignItems: 'center', gap: '4px',
+                                                        marginTop: '4px', padding: '1px 7px', borderRadius: '999px',
+                                                        backgroundColor: 'rgba(59,130,246,0.12)', color: 'var(--accent-primary)',
+                                                        fontSize: '0.72rem', fontWeight: '600'
+                                                    }}>
+                                                        <ImageIcon size={11} /> 附帶 {mediaList.length} 個媒體
+                                                    </div>
+                                                )}
                                             </div>
                                             <div>
                                                 <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '3px' }}>發送狀況</div>
@@ -170,6 +196,60 @@ const SendDetailModal = ({ user, mode, month, onClose }) => {
                                                 收件者 ({log.recipients?.length || 0})
                                             </button>
                                         </div>
+
+                                        {/* Template media snapshot */}
+                                        {mediaList.length > 0 && (
+                                            <div style={{
+                                                padding: '0.65rem 1.25rem',
+                                                borderTop: '1px solid var(--border-color)',
+                                                backgroundColor: 'rgba(255,255,255,0.02)',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                flexWrap: 'wrap',
+                                                gap: '8px'
+                                            }}>
+                                                <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginRight: '4px' }}>
+                                                    附帶媒體：
+                                                </span>
+                                                {mediaList.map((m, idx) => {
+                                                    const thumbSrc = m?.preview_url || m?.url;
+                                                    const targetUrl = m?.url || thumbSrc;
+                                                    const isVideo = m?.type === 'video';
+                                                    const thumb = (
+                                                        <MediaThumbnail
+                                                            src={thumbSrc}
+                                                            type={isVideo ? 'video' : 'image'}
+                                                            alt={m?.original_name || '媒體縮圖'}
+                                                            size={48}
+                                                            borderRadius="6px"
+                                                        />
+                                                    );
+                                                    if (!targetUrl) {
+                                                        return (
+                                                            <div key={m?.id || idx} style={{ display: 'inline-block', flexShrink: 0 }}>
+                                                                {thumb}
+                                                            </div>
+                                                        );
+                                                    }
+                                                    return (
+                                                        <a
+                                                            key={m?.id || idx}
+                                                            href={targetUrl}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            title={m?.original_name || (isVideo ? '檢視影片' : '檢視圖片')}
+                                                            style={{
+                                                                display: 'inline-block',
+                                                                textDecoration: 'none',
+                                                                flexShrink: 0
+                                                            }}
+                                                        >
+                                                            {thumb}
+                                                        </a>
+                                                    );
+                                                })}
+                                            </div>
+                                        )}
 
                                         {/* Variable defaults */}
                                         {hasVars && (
@@ -236,7 +316,7 @@ const SendDetailModal = ({ user, mode, month, onClose }) => {
                                                                             maxHeight: '80px', overflowY: 'auto',
                                                                             fontSize: '0.75rem'
                                                                         }}>
-                                                                            {r.message_content}
+                                                                            {r.message_content || (mediaList.length > 0 ? '（僅媒體訊息）' : '—')}
                                                                         </div>
                                                                     </td>
                                                                     <td style={{ ...detailTd, textAlign: 'center' }}>

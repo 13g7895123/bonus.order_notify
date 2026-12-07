@@ -56,6 +56,8 @@ services:
       # 預設 production；本機開發請在根目錄 .env 設 CI_ENVIRONMENT=development
       - CI_ENVIRONMENT=${CI_ENVIRONMENT:-production}
       - TZ=Asia/Taipei
+      # LINE 圖片／影片的公開 HTTPS 根網址（對應 CI4 的 app.mediaBaseURL）
+      - app.mediaBaseURL=${APP_MEDIA_BASE_URL:-}
     depends_on:
       - db
     restart: unless-stopped

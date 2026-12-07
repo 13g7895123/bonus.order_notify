@@ -102,6 +102,13 @@ const fetchWithAuth = async (url, options = {}) => {
     return response;
 };
 
+const normalizeTemplatePayload = (data = {}) => ({
+    ...data,
+    media: Array.isArray(data?.media)
+        ? data.media.map(m => (m && typeof m === 'object' ? Number(m.id) : Number(m))).filter(id => Number.isInteger(id) && id > 0)
+        : []
+});
+
 export const api = {
     auth: {
         login: async (username, password) => {
@@ -148,9 +155,98 @@ export const api = {
     },
     templates: {
         list: async () => (await fetchWithAuth(`${API_URL}/templates`)).json(),
-        create: async (data) => fetchWithAuth(`${API_URL}/templates`, { method: 'POST', body: JSON.stringify(data) }),
-        update: async (id, data) => fetchWithAuth(`${API_URL}/templates/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+        create: async (data) => fetchWithAuth(`${API_URL}/templates`, { method: 'POST', body: JSON.stringify(normalizeTemplatePayload(data)) }),
+        update: async (id, data) => fetchWithAuth(`${API_URL}/templates/${id}`, { method: 'PUT', body: JSON.stringify(normalizeTemplatePayload(data)) }),
         delete: async (id) => fetchWithAuth(`${API_URL}/templates/${id}`, { method: 'DELETE' })
+    },
+    media: {
+        list: async () => {
+            const res = await fetchWithAuth(`${API_URL}/media`);
+            const data = await res.json().catch(() => []);
+            if (!res.ok) {
+                const err = new Error(data?.messages?.error || data?.message || '載入媒體列表失敗');
+                err.status = res.status;
+                err.data = data;
+                throw err;
+            }
+            return Array.isArray(data) ? data : [];
+        },
+        upload: (file, onProgress) => {
+            const sendRequest = (hasRetried = false) => new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                xhr.open('POST', `${API_URL}/media`);
+                xhr.withCredentials = true;
+
+                xhr.upload.onprogress = (event) => {
+                    if (event.lengthComputable && typeof onProgress === 'function') {
+                        const percent = Math.round((event.loaded / event.total) * 100);
+                        onProgress(percent, event.loaded, event.total);
+                    }
+                };
+
+                xhr.onload = async () => {
+                    let data = null;
+                    try {
+                        data = xhr.responseText ? JSON.parse(xhr.responseText) : null;
+                    } catch {
+                        data = null;
+                    }
+
+                    if (xhr.status === 401 && !hasRetried) {
+                        try {
+                            const refreshResponse = await fetch(`${API_URL}/auth/refresh`, {
+                                method: 'POST',
+                                ...fetchOptions
+                            });
+                            if (refreshResponse.ok) {
+                                if (typeof onProgress === 'function') onProgress(0, 0, file?.size || 0);
+                                sendRequest(true).then(resolve, reject);
+                                return;
+                            }
+                        } catch {
+                            // Fall through to session expired handling
+                        }
+                        showSessionExpired();
+                        reject(new Error('Session expired'));
+                        return;
+                    }
+
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        resolve(data);
+                        return;
+                    }
+
+                    const fallbackMsg = xhr.status === 413
+                        ? '檔案大小超過伺服器限制'
+                        : `上傳失敗（HTTP ${xhr.status}）`;
+                    const msg = data?.messages?.error || data?.message || data?.error || fallbackMsg;
+                    const err = new Error(msg);
+                    err.status = xhr.status;
+                    err.data = data;
+                    reject(err);
+                };
+
+                xhr.onerror = () => reject(new Error('網路連線錯誤，檔案上傳失敗'));
+                xhr.onabort = () => reject(new Error('已取消上傳'));
+
+                const formData = new FormData();
+                formData.append('file', file);
+                xhr.send(formData);
+            });
+
+            return sendRequest(false);
+        },
+        remove: async (id) => {
+            const res = await fetchWithAuth(`${API_URL}/media/${id}`, { method: 'DELETE' });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                const err = new Error(data?.messages?.error || data?.message || '刪除媒體失敗');
+                err.status = res.status;
+                err.data = data;
+                throw err;
+            }
+            return data;
+        }
     },
     customers: {
         list: async (search = '') => (await fetchWithAuth(`${API_URL}/customers?search=${search}`)).json(),

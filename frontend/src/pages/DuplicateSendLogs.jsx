@@ -152,8 +152,8 @@ const DuplicateSendLogs = () => {
                                                     overflow: 'hidden', display: '-webkit-box',
                                                     WebkitLineClamp: 2, WebkitBoxOrient: 'vertical',
                                                     whiteSpace: 'pre-wrap', wordBreak: 'break-all'
-                                                }} title={log.message_content}>
-                                                    {log.message_content}
+                                                }} title={log.message_content || ''}>
+                                                    {log.message_content || <span style={{ fontStyle: 'italic' }}>（僅媒體訊息）</span>}
                                                 </div>
                                             </td>
                                             <td style={td}>
