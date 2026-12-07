@@ -36,9 +36,30 @@ jobs:
 
             # 環境變數、port 綁定只在容器建立時讀取，compose 有變更時要重建才會生效
             # （前端由藍綠部署腳本負責，這裡不動 frontend/proxy）
+            COMPOSE_CHANGED=0
+            PHP_IMAGE_CHANGED=0
             if ! git diff --quiet "$OLD_HEAD" HEAD -- docker-compose.yml; then
-              echo "=== docker-compose.yml 有變更，重建 php / db / phpmyadmin ==="
-              docker compose up -d --no-deps --no-build php db phpmyadmin
+              COMPOSE_CHANGED=1
+            fi
+            # Dockerfile 新增的 ffmpeg、上傳限制與 public/media 初始化只在建置映像時生效，
+            # 只重建容器（--no-build）不會套用
+            if ! git diff --quiet "$OLD_HEAD" HEAD -- docker/php; then
+              PHP_IMAGE_CHANGED=1
+            fi
+
+            if [ "$PHP_IMAGE_CHANGED" = "1" ]; then
+              echo "=== docker/php 有變更，建置 php 映像 ==="
+              docker compose build php
+            fi
+
+            if [ "$COMPOSE_CHANGED" = "1" ] || [ "$PHP_IMAGE_CHANGED" = "1" ]; then
+              if [ "$COMPOSE_CHANGED" = "1" ]; then
+                echo "=== docker-compose.yml 有變更，重建 php / db / phpmyadmin ==="
+                docker compose up -d --no-deps --no-build php db phpmyadmin
+              else
+                echo "=== docker/php 有變更，重建 php ==="
+                docker compose up -d --no-deps --no-build php
+              fi
               # php 容器的 entrypoint 會先 composer install 再 exec php-fpm，
               # 等 PID 1 變成 php-fpm 才代表跑完，避免與下一步的 composer install 撞在一起
               ready=0
@@ -60,6 +81,18 @@ jobs:
               docker compose up -d --no-deps --force-recreate backend-nginx
             fi
             echo "=== 後端執行環境：$(docker compose exec -T php printenv CI_ENVIRONMENT) ==="
+
+            # 含媒體的範本需要公開的 HTTPS 網址讓 LINE 下載；未設定只警告，不讓部署失敗
+            MEDIA_BASE_URL=$(docker compose exec -T php printenv app.mediaBaseURL 2>/dev/null | tr -d '\r' || true)
+            case "$MEDIA_BASE_URL" in
+              https://*) ;;
+              *)
+                echo "⚠ 警告: php 容器內的 app.mediaBaseURL 為「${MEDIA_BASE_URL}」，不是 https 網址。"
+                echo "  含圖片／影片的通知會被拒絕發送（LINE 需要公開的 HTTPS 網址下載媒體）。"
+                echo "  請在正式機根目錄 .env 設定 APP_MEDIA_BASE_URL=https://<公開網域>，再重建 php 容器："
+                echo "    docker compose up -d --no-deps --force-recreate php"
+                ;;
+            esac
 
             # vendor/ 不在 git 內，容器啟動時才會 composer install；
             # 部署時不重啟 php 容器，所以要在這裡讓 vendor 跟 composer.lock 同步
