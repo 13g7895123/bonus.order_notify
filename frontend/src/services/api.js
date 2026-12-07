@@ -109,6 +109,17 @@ const normalizeTemplatePayload = (data = {}) => ({
         : []
 });
 
+const parseApiJson = async (res, fallbackMessage) => {
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+        const err = new Error(data?.messages?.error || data?.message || data?.error || fallbackMessage);
+        err.status = res.status;
+        err.data = data;
+        throw err;
+    }
+    return data;
+};
+
 export const api = {
     auth: {
         login: async (username, password) => {
@@ -413,5 +424,56 @@ export const api = {
         reject: async (id, reason = '') => (await fetchWithAuth(`${API_URL}/applications/${id}/reject`, { method: 'POST', body: JSON.stringify({ reason }) })).json(),
         getInviteCode: async () => (await fetchWithAuth(`${API_URL}/applications/invite-code`)).json(),
         updateInviteCode: async (code) => (await fetchWithAuth(`${API_URL}/applications/invite-code`, { method: 'PUT', body: JSON.stringify({ invite_code: code }) })).json()
+    },
+    adminMedia: {
+        stats: async () => {
+            const res = await fetchWithAuth(`${API_URL}/admin/media/stats`);
+            return parseApiJson(res, '載入媒體統計失敗');
+        },
+        list: async (params = {}) => {
+            const cleaned = {};
+            Object.entries(params).forEach(([key, val]) => {
+                if (val !== undefined && val !== null && val !== '') {
+                    cleaned[key] = String(val);
+                }
+            });
+            const query = new URLSearchParams(cleaned).toString();
+            const res = await fetchWithAuth(`${API_URL}/admin/media${query ? `?${query}` : ''}`);
+            return parseApiJson(res, '載入媒體列表失敗');
+        },
+        detail: async (id) => {
+            const res = await fetchWithAuth(`${API_URL}/admin/media/${id}`);
+            return parseApiJson(res, '載入媒體詳細資訊失敗');
+        },
+        remove: async (id, force = false) => {
+            const res = await fetchWithAuth(`${API_URL}/admin/media/${id}${force ? '?force=1' : ''}`, {
+                method: 'DELETE'
+            });
+            return parseApiJson(res, '刪除媒體失敗');
+        },
+        batchDelete: async (ids, force = false) => {
+            const res = await fetchWithAuth(`${API_URL}/admin/media/batch-delete`, {
+                method: 'POST',
+                body: JSON.stringify({ ids, force: Boolean(force) })
+            });
+            return parseApiJson(res, '批次刪除媒體失敗');
+        },
+        regeneratePreview: async (id) => {
+            const res = await fetchWithAuth(`${API_URL}/admin/media/${id}/regenerate-preview`, {
+                method: 'POST'
+            });
+            return parseApiJson(res, '重新產生預覽圖失敗');
+        },
+        integrity: async () => {
+            const res = await fetchWithAuth(`${API_URL}/admin/media/integrity`);
+            return parseApiJson(res, '執行一致性檢查失敗');
+        },
+        deleteOrphans: async (paths) => {
+            const res = await fetchWithAuth(`${API_URL}/admin/media/orphans/delete`, {
+                method: 'POST',
+                body: JSON.stringify({ paths })
+            });
+            return parseApiJson(res, '清除孤兒檔失敗');
+        }
     }
 };

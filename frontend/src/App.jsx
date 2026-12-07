@@ -17,6 +17,7 @@ import LogApiTokens from './pages/LogApiTokens';
 import WebhookLogs from './pages/WebhookLogs';
 import UserSendStats from './pages/UserSendStats';
 import DuplicateSendLogs from './pages/DuplicateSendLogs';
+import MediaManagement from './pages/MediaManagement';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 const ProtectedRoute = ({ children }) => {
@@ -52,6 +53,7 @@ function AppRoutes() {
       <Route path="/webhook-logs" element={<ProtectedRoute><WebhookLogs /></ProtectedRoute>} />
       <Route path="/user-send-stats" element={<ProtectedRoute><UserSendStats /></ProtectedRoute>} />
       <Route path="/duplicate-send-logs" element={<ProtectedRoute><DuplicateSendLogs /></ProtectedRoute>} />
+      <Route path="/media-management" element={<ProtectedRoute><MediaManagement /></ProtectedRoute>} />
       <Route path="/log-tokens" element={<ProtectedRoute><LogApiTokens /></ProtectedRoute>} />
     </Routes>
   );

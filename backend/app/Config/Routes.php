@@ -63,6 +63,17 @@ $routes->group('api', ['namespace' => 'App\Controllers\Api'], function ($routes)
     $routes->get('admin/user-send-detail/(:num)', 'Stats::userSendDetail/$1');
     $routes->get('admin/duplicate-send-logs', 'Stats::adminDuplicateLogs');
 
+    // Media Management (Admin)
+    // 固定路徑必須排在 (:num) 之前，否則會被當成媒體 id
+    $routes->get('admin/media/stats', 'AdminMedia::stats');
+    $routes->get('admin/media/integrity', 'AdminMedia::integrity');
+    $routes->post('admin/media/orphans/delete', 'AdminMedia::deleteOrphans');
+    $routes->post('admin/media/batch-delete', 'AdminMedia::batchDelete');
+    $routes->get('admin/media', 'AdminMedia::index');
+    $routes->get('admin/media/(:num)', 'AdminMedia::show/$1');
+    $routes->delete('admin/media/(:num)', 'AdminMedia::delete/$1');
+    $routes->post('admin/media/(:num)/regenerate-preview', 'AdminMedia::regeneratePreview/$1');
+
     // User Management (Admin)
     $routes->get('users', 'Users::index');
     $routes->get('users/me', 'Users::me');
