@@ -257,6 +257,41 @@ export const api = {
                 throw err;
             }
             return data;
+        },
+        /**
+         * Download a media file with its original filename.
+         * 1. HEAD request through fetchWithAuth (triggers the existing 401 auto refresh and surfaces 404).
+         * 2. Let the browser download via <a href> — never read the file into a blob (videos up to 200MB).
+         */
+        download: async (item) => {
+            const id = Number(item && typeof item === 'object' ? item.id : item);
+            if (!Number.isInteger(id) || id <= 0) {
+                throw new Error('無法下載此媒體');
+            }
+            const url = `${API_URL}/media/${id}/download`;
+            const res = await fetchWithAuth(url, { method: 'HEAD' });
+            if (!res.ok) {
+                // HEAD responses have no body; fall back to SPEC-defined messages.
+                const data = await res.json().catch(() => null);
+                const backendMsg = data?.messages?.error || data?.message || data?.error;
+                const fallback = res.status === 404
+                    ? '此媒體已被刪除'
+                    : res.status === 401
+                        ? '登入已過期，請重新登入'
+                        : `下載失敗（HTTP ${res.status}）`;
+                const err = new Error(backendMsg || fallback);
+                err.status = res.status;
+                err.data = data;
+                throw err;
+            }
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = ''; // filename comes from Content-Disposition
+            a.rel = 'noopener';
+            a.style.display = 'none';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
         }
     },
     customers: {

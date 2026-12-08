@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Swal from 'sweetalert2';
 import {
     X, Copy, Check, RefreshCw, Trash2, ExternalLink, Film, ImageOff,
-    AlertTriangle, CheckCircle, XCircle, FileText, Send, Info
+    AlertTriangle, CheckCircle, XCircle, FileText, Send, Info, Download
 } from 'lucide-react';
 import { api } from '../services/api';
 import Button from './ui/Button';
@@ -48,6 +48,7 @@ const MediaDetailModal = ({ mediaId, onClose, onUpdated, onDeleted }) => {
     const [regenerating, setRegenerating] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const [copiedKey, setCopiedKey] = useState('');
+    const [downloading, setDownloading] = useState(false);
 
     const loadDetail = useCallback(async () => {
         setLoading(true);
@@ -77,6 +78,27 @@ const MediaDetailModal = ({ mediaId, onClose, onUpdated, onDeleted }) => {
             }
         } catch {
             Swal.fire({ icon: 'error', title: '複製失敗', text: '瀏覽器不允許剪貼簿存取，請手動複製。' });
+        }
+    };
+
+    const handleDownload = async () => {
+        if (!detail || downloading) return;
+        setDownloading(true);
+        try {
+            await api.media.download(detail);
+        } catch (err) {
+            Swal.fire({
+                icon: 'error',
+                title: '下載失敗',
+                text: err.message || '未知錯誤',
+                // This modal sits at z-index 9999; keep the alert above it.
+                didOpen: () => {
+                    const container = Swal.getContainer();
+                    if (container) container.style.zIndex = '10001';
+                },
+            });
+        } finally {
+            setDownloading(false);
         }
     };
 
@@ -557,6 +579,16 @@ const MediaDetailModal = ({ mediaId, onClose, onUpdated, onDeleted }) => {
                             >
                                 {copiedKey === 'footer_url' ? <Check size={15} color="var(--success)" /> : <Copy size={15} />}
                                 {copiedKey === 'footer_url' ? '已複製網址' : '複製網址'}
+                            </Button>
+                            <Button
+                                variant="secondary"
+                                size="sm"
+                                onClick={handleDownload}
+                                disabled={downloading}
+                                title="以原始檔名下載"
+                            >
+                                <Download size={15} />
+                                {downloading ? '準備下載...' : '下載'}
                             </Button>
                             <Button
                                 variant="secondary"

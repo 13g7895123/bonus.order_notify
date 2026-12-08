@@ -4,15 +4,18 @@ namespace App\Controllers\Api;
 
 use App\Libraries\MediaService;
 use App\Traits\AuthTrait;
+use CodeIgniter\HTTP\DownloadResponse;
 use CodeIgniter\HTTP\Files\UploadedFile;
 use CodeIgniter\RESTful\ResourceController;
 
 /**
- * 媒體上傳／列表／刪除（SPEC: docs/spec-media-messages.md 4.2）
+ * 媒體上傳／列表／刪除／下載（SPEC: docs/spec-media-messages.md 4.2、
+ * docs/spec-media-preview-download.md 3）
  *
- *  - POST   /api/media       multipart 欄位 file，回 201 MediaObject
- *  - GET    /api/media       列出自己的媒體
- *  - DELETE /api/media/{id}  被範本引用時回 409
+ *  - POST   /api/media              multipart 欄位 file，回 201 MediaObject
+ *  - GET    /api/media              列出自己的媒體
+ *  - DELETE /api/media/{id}         被範本引用時回 409
+ *  - GET    /api/media/{id}/download 擁有者或 admin 可下載（HEAD 只回標頭）
  */
 class Media extends ResourceController
 {
@@ -202,6 +205,135 @@ class Media extends ResourceController
         $db->table('media_files')->where('id', $id)->where('user_id', $userId)->delete();
 
         return $this->respond(['id' => (int) $id, 'success' => true]);
+    }
+
+    /**
+     * GET/HEAD /api/media/{id}/download
+     *
+     * 擁有者或管理員可下載；其他人一律 404（不洩漏媒體是否存在）。
+     * 檔案以串流輸出（DownloadResponse 每次讀 1MB），HEAD 只回標頭。
+     */
+    public function download($id = null)
+    {
+        $user = $this->getCurrentUser();
+        if (!$user) {
+            return $this->failUnauthorized();
+        }
+
+        $mediaId = (int) $id;
+        if ($mediaId <= 0) {
+            return $this->failNotFound('媒體不存在');
+        }
+
+        $row = db_connect()->table('media_files')
+            ->where('id', $mediaId)
+            ->get()->getRowArray();
+
+        $isAdmin = ($user['role'] ?? '') === 'admin';
+        if (!$row || ((int) $row['user_id'] !== (int) $user['id'] && !$isAdmin)) {
+            return $this->failNotFound('媒體不存在');
+        }
+
+        // 一律經 MediaService 解析路徑（防目錄穿越）；DB 有資料但檔案已刪除 → 404
+        $absolute = MediaService::absoluteMediaPath((string) ($row['original_path'] ?? ''));
+        if ($absolute === null || !is_file($absolute)) {
+            return $this->failNotFound('檔案不存在');
+        }
+
+        $fileName  = $this->downloadFileName($row);
+        $asciiName = $this->asciiFallbackName(
+            $fileName,
+            $mediaId,
+            (string) ($row['original_path'] ?? '')
+        );
+        $mime = trim((string) ($row['mime'] ?? ''));
+        if ($mime === '') {
+            $mime = 'application/octet-stream';
+        }
+
+        $disposition = sprintf(
+            'attachment; filename="%s"; filename*=UTF-8\'\'%s',
+            $this->headerSafeAscii($asciiName),
+            rawurlencode($fileName)
+        );
+
+        $headers = [
+            'Content-Type'           => $mime,
+            'Content-Disposition'    => $disposition,
+            'Content-Length'         => (string) filesize($absolute),
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control'          => 'private, no-store',
+        ];
+
+        // HEAD 只回標頭，不讀取／輸出檔案內容
+        if (strtoupper($this->request->getMethod()) === 'HEAD') {
+            // Response 建構子預設帶 no-cache；先移除才能得到 SPEC 指定的值
+            $this->response->removeHeader('Cache-Control');
+            foreach ($headers as $name => $value) {
+                $this->response->setHeader($name, $value);
+            }
+
+            return $this->response->setStatusCode(200);
+        }
+
+        $download = new DownloadResponse($fileName, false);
+        $download->setFilePath($absolute);
+        $download->setContentType($mime, '');
+        $download->removeHeader('Cache-Control');
+        foreach ($headers as $name => $value) {
+            $download->setHeader($name, $value);
+        }
+
+        return $download;
+    }
+
+    /** 下載用的原始檔名；沒有原始檔名時為 media-{id}.{副檔名} */
+    private function downloadFileName(array $row): string
+    {
+        $name = $this->safeOriginalName((string) ($row['original_name'] ?? ''));
+
+        if ($name === '' || $name === '.' || $name === '..') {
+            $name = 'media-' . (int) ($row['id'] ?? 0) . $this->extensionSuffix((string) ($row['original_path'] ?? ''));
+        }
+
+        return $name;
+    }
+
+    /**
+     * RFC 6266 的 ASCII 後備檔名：只保留可列印 ASCII。
+     * 去掉中文後若已無主檔名（例如「測試影片.mp4」→「.mp4」），
+     * 改用 media-{id}.{副檔名}，確保所有瀏覽器都能取得合理檔名。
+     */
+    private function asciiFallbackName(string $name, int $id, string $originalPath): string
+    {
+        $ascii = preg_replace('/[^\x20-\x7E]/', '', $name) ?? '';
+        $ascii = str_replace(['"', '\\'], '', $ascii);
+        $ascii = trim(preg_replace('/\s+/', ' ', $ascii) ?? '');
+
+        $base = trim(pathinfo($ascii, PATHINFO_FILENAME), " .\t");
+        if ($base === '' || preg_match('/^[.\s-]+$/', $base)) {
+            return 'media-' . $id . $this->extensionSuffix($originalPath);
+        }
+
+        return mb_substr($ascii, 0, 150);
+    }
+
+    /** 依儲存路徑取得副檔名（含開頭的點；沒有時為空字串） */
+    private function extensionSuffix(string $path): string
+    {
+        $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+
+        return $ext === '' ? '' : '.' . preg_replace('/[^a-z0-9]/', '', $ext);
+    }
+
+    /** 避免標頭注入：ASCII 檔名只留可列印字元與安全符號 */
+    private function headerSafeAscii(string $name): string
+    {
+        $name = preg_replace('/[^\x20-\x7E]/', '', $name) ?? '';
+        $name = str_replace(['"', '\\', "\r", "\n"], '', $name);
+        $name = trim(preg_replace('/\s+/', ' ', $name) ?? '');
+
+        return $name === '' ? 'download' : mb_substr($name, 0, 150);
     }
 
     /**

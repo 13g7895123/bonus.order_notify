@@ -5,8 +5,9 @@ import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import {
     Plus, Trash2, Edit2, Table, Upload, Play, Image as ImageIcon,
-    Film, GripVertical, X, FolderOpen, AlertCircle, ArrowLeft, ArrowRight
+    Film, GripVertical, X, FolderOpen, AlertCircle, ArrowLeft, ArrowRight, Eye
 } from 'lucide-react';
+import MediaPreviewModal from '../components/MediaPreviewModal';
 
 const MAX_MEDIA_COUNT = 4;
 const IMAGE_MAX_BYTES = 10 * 1024 * 1024;
@@ -112,6 +113,26 @@ const MediaThumb = ({ item, size = 48 }) => {
     );
 };
 
+const PreviewTrigger = ({ onOpen, label, children, style }) => (
+    <div
+        role="button"
+        tabIndex={0}
+        title={label}
+        aria-label={label}
+        onClick={(e) => { e.stopPropagation(); onOpen(); }}
+        onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                e.stopPropagation();
+                onOpen();
+            }
+        }}
+        style={{ cursor: 'zoom-in', ...style }}
+    >
+        {children}
+    </div>
+);
+
 const Templates = () => {
     const [templates, setTemplates] = useState([]);
     const [isEditing, setIsEditing] = useState(false);
@@ -130,6 +151,9 @@ const Templates = () => {
     const [libraryMedia, setLibraryMedia] = useState([]);
     const [loadingLibrary, setLoadingLibrary] = useState(false);
     const [deletingMediaId, setDeletingMediaId] = useState(null);
+    const [mediaPreview, setMediaPreview] = useState(null); // { items, index }
+
+    const openMediaPreview = (items, index) => setMediaPreview({ items: Array.isArray(items) ? items : [], index });
 
     const fileInputRef = useRef(null);
 
@@ -629,7 +653,11 @@ const Templates = () => {
                                                 </button>
                                             </div>
 
-                                            <div style={{ position: 'relative', width: '100%', aspectRatio: '16 / 10', borderRadius: '6px', overflow: 'hidden', backgroundColor: 'var(--bg-secondary)' }}>
+                                            <PreviewTrigger
+                                                onOpen={() => openMediaPreview(currentTemplate.media, idx)}
+                                                label={`預覽${item.original_name ? `：${item.original_name}` : ''}`}
+                                                style={{ position: 'relative', width: '100%', aspectRatio: '16 / 10', borderRadius: '6px', overflow: 'hidden', backgroundColor: 'var(--bg-secondary)' }}
+                                            >
                                                 <img
                                                     src={item.preview_url || item.url}
                                                     alt={item.original_name || '媒體預覽'}
@@ -659,7 +687,7 @@ const Templates = () => {
                                                         </div>
                                                     </div>
                                                 )}
-                                            </div>
+                                            </PreviewTrigger>
 
                                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '4px' }}>
                                                 <div
@@ -740,12 +768,12 @@ const Templates = () => {
                                 ) : (
                                     <div style={{
                                         display: 'grid',
-                                        gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
+                                        gridTemplateColumns: 'repeat(auto-fill, minmax(270px, 1fr))',
                                         gap: '0.65rem',
                                         maxHeight: '240px',
                                         overflowY: 'auto'
                                     }}>
-                                        {libraryMedia.map(item => {
+                                        {libraryMedia.map((item, libIdx) => {
                                             const isAttached = attachedIds.has(Number(item.id));
                                             return (
                                                 <div key={item.id} style={{
@@ -757,7 +785,13 @@ const Templates = () => {
                                                     border: `1px solid ${isAttached ? 'var(--accent-primary)' : 'var(--border-color)'}`,
                                                     backgroundColor: isAttached ? 'rgba(59, 130, 246, 0.08)' : 'var(--bg-primary)'
                                                 }}>
-                                                    <MediaThumb item={item} size={44} />
+                                                    <PreviewTrigger
+                                                        onOpen={() => openMediaPreview(libraryMedia, libIdx)}
+                                                        label="預覽"
+                                                        style={{ flexShrink: 0 }}
+                                                    >
+                                                        <MediaThumb item={item} size={44} />
+                                                    </PreviewTrigger>
                                                     <div style={{ flex: 1, minWidth: 0 }}>
                                                         <div style={{
                                                             fontSize: '0.78rem',
@@ -773,6 +807,26 @@ const Templates = () => {
                                                         </div>
                                                     </div>
                                                     <div style={{ display: 'flex', gap: '4px', flexShrink: 0 }}>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => openMediaPreview(libraryMedia, libIdx)}
+                                                            title="預覽"
+                                                            style={{
+                                                                padding: '4px 8px',
+                                                                borderRadius: '4px',
+                                                                fontSize: '0.74rem',
+                                                                fontWeight: '600',
+                                                                border: '1px solid var(--border-color)',
+                                                                backgroundColor: 'var(--bg-secondary)',
+                                                                color: 'var(--text-primary)',
+                                                                display: 'inline-flex',
+                                                                alignItems: 'center',
+                                                                gap: '3px',
+                                                                cursor: 'pointer'
+                                                            }}
+                                                        >
+                                                            <Eye size={12} /> 預覽
+                                                        </button>
                                                         <button
                                                             type="button"
                                                             disabled={isAttached || mediaCount >= MAX_MEDIA_COUNT}
@@ -919,8 +973,14 @@ const Templates = () => {
                                         gap: '6px',
                                         marginBottom: '0.9rem'
                                     }}>
-                                        {mediaList.map((m) => (
-                                            <MediaThumb key={m.id} item={m} size={52} />
+                                        {mediaList.map((m, mIdx) => (
+                                            <PreviewTrigger
+                                                key={m.id}
+                                                onOpen={() => openMediaPreview(mediaList, mIdx)}
+                                                label={`預覽${m.original_name ? `：${m.original_name}` : ''}`}
+                                            >
+                                                <MediaThumb item={m} size={52} />
+                                            </PreviewTrigger>
                                         ))}
                                     </div>
                                 )}
@@ -941,6 +1001,14 @@ const Templates = () => {
                         );
                     })}
                 </div>
+            )}
+
+            {mediaPreview && (
+                <MediaPreviewModal
+                    items={mediaPreview.items}
+                    initialIndex={mediaPreview.index}
+                    onClose={() => setMediaPreview(null)}
+                />
             )}
         </div>
     );

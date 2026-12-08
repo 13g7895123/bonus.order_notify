@@ -3,6 +3,7 @@ import { api } from '../services/api';
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import MediaThumbnail from '../components/MediaThumbnail';
+import MediaPreviewModal from '../components/MediaPreviewModal';
 import {
     BarChart2, Users, RefreshCw, AlertOctagon, CheckCircle, XCircle, Calendar, Pause, Play, Search,
     ChevronDown, ChevronRight, FileText, AlertCircle, Info, X, Eye, Image as ImageIcon
@@ -10,11 +11,11 @@ import {
 
 function parseTemplateMedia(raw) {
     if (!raw) return [];
-    if (Array.isArray(raw)) return raw;
+    if (Array.isArray(raw)) return raw.filter(m => m && typeof m === 'object');
     if (typeof raw === 'string') {
         try {
             const parsed = JSON.parse(raw);
-            return Array.isArray(parsed) ? parsed : [];
+            return Array.isArray(parsed) ? parsed.filter(m => m && typeof m === 'object') : [];
         } catch {
             return [];
         }
@@ -36,6 +37,7 @@ const SendDetailModal = ({ user, mode, month, onClose }) => {
     const [total, setTotal]           = useState(0);
     const [page, setPage]             = useState(1);
     const [expandedIds, setExpandedIds] = useState(new Set());
+    const [mediaPreview, setMediaPreview] = useState(null); // { items, index }
 
     const LIMIT = 10;
 
@@ -213,39 +215,30 @@ const SendDetailModal = ({ user, mode, month, onClose }) => {
                                                 </span>
                                                 {mediaList.map((m, idx) => {
                                                     const thumbSrc = m?.preview_url || m?.url;
-                                                    const targetUrl = m?.url || thumbSrc;
                                                     const isVideo = m?.type === 'video';
-                                                    const thumb = (
-                                                        <MediaThumbnail
-                                                            src={thumbSrc}
-                                                            type={isVideo ? 'video' : 'image'}
-                                                            alt={m?.original_name || '媒體縮圖'}
-                                                            size={48}
-                                                            borderRadius="6px"
-                                                        />
-                                                    );
-                                                    if (!targetUrl) {
-                                                        return (
-                                                            <div key={m?.id || idx} style={{ display: 'inline-block', flexShrink: 0 }}>
-                                                                {thumb}
-                                                            </div>
-                                                        );
-                                                    }
                                                     return (
-                                                        <a
+                                                        <button
+                                                            type="button"
                                                             key={m?.id || idx}
-                                                            href={targetUrl}
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            title={m?.original_name || (isVideo ? '檢視影片' : '檢視圖片')}
+                                                            onClick={() => setMediaPreview({ items: mediaList, index: idx })}
+                                                            title={m?.original_name ? `預覽：${m.original_name}` : (isVideo ? '預覽影片' : '預覽圖片')}
                                                             style={{
                                                                 display: 'inline-block',
-                                                                textDecoration: 'none',
+                                                                padding: 0,
+                                                                border: 'none',
+                                                                background: 'none',
+                                                                cursor: 'zoom-in',
                                                                 flexShrink: 0
                                                             }}
                                                         >
-                                                            {thumb}
-                                                        </a>
+                                                            <MediaThumbnail
+                                                                src={thumbSrc}
+                                                                type={isVideo ? 'video' : 'image'}
+                                                                alt={m?.original_name || '媒體縮圖'}
+                                                                size={48}
+                                                                borderRadius="6px"
+                                                            />
+                                                        </button>
                                                     );
                                                 })}
                                             </div>
@@ -374,6 +367,14 @@ const SendDetailModal = ({ user, mode, month, onClose }) => {
                     </div>
                 )}
             </div>
+
+            {mediaPreview && (
+                <MediaPreviewModal
+                    items={mediaPreview.items}
+                    initialIndex={mediaPreview.index}
+                    onClose={() => setMediaPreview(null)}
+                />
+            )}
         </div>
     );
 };

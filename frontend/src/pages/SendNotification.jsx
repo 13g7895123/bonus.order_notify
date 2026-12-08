@@ -3,10 +3,12 @@ import { api } from '../services/api';
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import { Send, CheckCircle, AlertCircle, Upload, Users, Info, Settings, X, Eye, Search, Download, Play, Image as ImageIcon, ListChecks, PenLine, Eraser } from 'lucide-react';
+import MediaPreviewModal from '../components/MediaPreviewModal';
 
 const LinePreviewBubble = ({ htmlContent, mediaList = [] }) => {
     const hasText = Boolean(htmlContent && htmlContent.trim().length > 0);
     const hasMedia = Array.isArray(mediaList) && mediaList.length > 0;
+    const [previewIndex, setPreviewIndex] = useState(null);
 
     if (!hasText && !hasMedia) {
         return (
@@ -48,15 +50,17 @@ const LinePreviewBubble = ({ htmlContent, mediaList = [] }) => {
                 const thumbSrc = m.preview_url || m.url;
                 const isVideo = m.type === 'video';
                 return (
-                    <a
+                    <button
+                        type="button"
                         key={m.id || idx}
-                        href={m.url || thumbSrc}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        title={m.original_name ? `檢視原檔：${m.original_name}` : '檢視媒體原檔'}
+                        onClick={() => setPreviewIndex(idx)}
+                        title={m.original_name ? `預覽：${m.original_name}` : '預覽媒體'}
                         style={{
                             position: 'relative',
                             display: 'block',
+                            padding: 0,
+                            textAlign: 'left',
+                            cursor: 'zoom-in',
                             width: '210px',
                             maxWidth: '100%',
                             borderRadius: '12px',
@@ -126,9 +130,17 @@ const LinePreviewBubble = ({ htmlContent, mediaList = [] }) => {
                                 </span>
                             </div>
                         )}
-                    </a>
+                    </button>
                 );
             })}
+
+            {previewIndex !== null && hasMedia && (
+                <MediaPreviewModal
+                    items={mediaList}
+                    initialIndex={previewIndex}
+                    onClose={() => setPreviewIndex(null)}
+                />
+            )}
         </div>
     );
 };
