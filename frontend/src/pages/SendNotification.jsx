@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { api } from '../services/api';
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
-import { Send, CheckCircle, AlertCircle, Upload, Users, Info, Settings, X, Eye, Search, Download, Play, Image as ImageIcon } from 'lucide-react';
+import { Send, CheckCircle, AlertCircle, Upload, Users, Info, Settings, X, Eye, Search, Download, Play, Image as ImageIcon, ListChecks, PenLine, Eraser } from 'lucide-react';
 
 const LinePreviewBubble = ({ htmlContent, mediaList = [] }) => {
     const hasText = Boolean(htmlContent && htmlContent.trim().length > 0);
@@ -425,6 +425,43 @@ const SendNotification = () => {
         }
     };
 
+    // 目前搜尋結果（列表與批次選取按鈕共用，避免兩邊計算不一致）
+    const filteredCustomers = useMemo(() => {
+        const term = searchTerm.toLowerCase();
+        return customers.filter(c =>
+            (c.name && c.name.toLowerCase().includes(term)) ||
+            (c.custom_name && c.custom_name.toLowerCase().includes(term)) ||
+            (c.line_uid && c.line_uid.toLowerCase().includes(term))
+        );
+    }, [customers, searchTerm]);
+
+    // 舊後端沒有 custom_name_edited 欄位時視為 0
+    const isNameEdited = (c) => Number(c.custom_name_edited) === 1;
+
+    const editedFilteredCustomers = useMemo(
+        () => filteredCustomers.filter(isNameEdited),
+        [filteredCustomers]
+    );
+
+    // 全選：把目前搜尋結果全部加入勾選，保留其他已勾選者
+    const selectAllFiltered = () => {
+        setSelectedCustomers(prevSelected => {
+            const merged = new Set(prevSelected);
+            filteredCustomers.forEach(c => merged.add(Number(c.id)));
+            return Array.from(merged);
+        });
+    };
+
+    // 僅已改暱稱：勾選改為目前搜尋結果中已改暱稱者（取代原勾選）
+    const selectEditedOnly = () => {
+        setSelectedCustomers(editedFilteredCustomers.map(c => Number(c.id)));
+    };
+
+    // 清除：只清空勾選，不關閉 XLS 匯入結果面板
+    const clearSelection = () => {
+        setSelectedCustomers([]);
+    };
+
     const toggleCustomer = (id) => {
         const numId = Number(id);
         if (selectedCustomers.includes(numId)) {
@@ -782,6 +819,39 @@ const SendNotification = () => {
                             />
                         </div>
 
+                        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', marginBottom: '1rem' }}>
+                            <Button
+                                variant="secondary"
+                                size="sm"
+                                onClick={selectAllFiltered}
+                                disabled={filteredCustomers.length === 0}
+                                style={{ opacity: filteredCustomers.length === 0 ? 0.5 : 1, cursor: filteredCustomers.length === 0 ? 'not-allowed' : 'pointer' }}
+                            >
+                                <ListChecks size={14} /> 全選
+                            </Button>
+                            <Button
+                                variant="secondary"
+                                size="sm"
+                                onClick={selectEditedOnly}
+                                disabled={editedFilteredCustomers.length === 0}
+                                style={{ opacity: editedFilteredCustomers.length === 0 ? 0.5 : 1, cursor: editedFilteredCustomers.length === 0 ? 'not-allowed' : 'pointer' }}
+                            >
+                                <PenLine size={14} /> 僅已改暱稱（{editedFilteredCustomers.length}）
+                            </Button>
+                            <Button
+                                variant="secondary"
+                                size="sm"
+                                onClick={clearSelection}
+                                disabled={selectedCustomers.length === 0}
+                                style={{ opacity: selectedCustomers.length === 0 ? 0.5 : 1, cursor: selectedCustomers.length === 0 ? 'not-allowed' : 'pointer' }}
+                            >
+                                <Eraser size={14} /> 清除
+                            </Button>
+                            <div style={{ marginLeft: 'auto', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                                已選 {selectedCustomers.length}／共 {filteredCustomers.length} 位
+                            </div>
+                        </div>
+
                         {importData && (
                             <div style={{
                                 marginBottom: '1.5rem',
@@ -843,12 +913,7 @@ const SendNotification = () => {
                         )}
 
                         <div style={{ maxHeight: '350px', overflowY: 'auto', border: '1px solid var(--border-color)', borderRadius: '8px' }}>
-                            {customers.filter(c => {
-                                const term = searchTerm.toLowerCase();
-                                return (c.name && c.name.toLowerCase().includes(term)) ||
-                                    (c.custom_name && c.custom_name.toLowerCase().includes(term)) ||
-                                    (c.line_uid && c.line_uid.toLowerCase().includes(term));
-                            }).map(c => (
+                            {filteredCustomers.map(c => (
                                 <div
                                     key={c.id}
                                     onClick={() => toggleCustomer(c.id)}
@@ -864,8 +929,27 @@ const SendNotification = () => {
                                     }}
                                 >
                                     <div>
-                                        <div style={{ fontWeight: '500' }}>{c.custom_name || c.name || '未命名'}</div>
-                                        <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>{c.line_uid}</div>
+                                        <div style={{ fontWeight: '500', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                            {c.custom_name || c.name || '未命名'}
+                                            {isNameEdited(c) && (
+                                                <span style={{
+                                                    fontSize: '0.7rem',
+                                                    fontWeight: '500',
+                                                    padding: '1px 6px',
+                                                    borderRadius: '4px',
+                                                    backgroundColor: 'rgba(59, 130, 246, 0.15)',
+                                                    color: 'var(--accent-primary)'
+                                                }}>
+                                                    已改暱稱
+                                                </span>
+                                            )}
+                                        </div>
+                                        <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                                            {isNameEdited(c) && c.line_display_name && (
+                                                <span>LINE：{c.line_display_name} · </span>
+                                            )}
+                                            <span style={{ fontFamily: 'monospace' }}>{c.line_uid}</span>
+                                        </div>
                                     </div>
                                     {selectedCustomers.includes(c.id) && <CheckCircle size={18} color="var(--accent-primary)" />}
                                 </div>
