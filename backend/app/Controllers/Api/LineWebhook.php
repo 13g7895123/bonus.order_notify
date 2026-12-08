@@ -212,6 +212,7 @@ class LineWebhook extends ResourceController
                         'user_id' => $ownerId,
                         'line_uid' => $userId,
                         'custom_name' => $displayName,
+                        'custom_name_edited' => 0,
                         'created_at' => date('Y-m-d H:i:s')
                     ]);
                     $existingCustomer = $db->table('customers')->where('line_uid', $userId)->where('user_id', $ownerId)->get()->getRowArray();
