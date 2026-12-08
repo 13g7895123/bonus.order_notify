@@ -43,6 +43,10 @@ $routes->group('api', ['namespace' => 'App\Controllers\Api'], function ($routes)
     $routes->post('notifications/download-not-found', 'Notifications::downloadNotFoundCustomers');
 
     // Settings
+    // 媒體公開網址（管理員）：固定路徑需放在通用 settings 路由之前
+    $routes->get('settings/media-base-url', 'Settings::getMediaBaseUrl');
+    $routes->post('settings/media-base-url/test', 'Settings::testMediaBaseUrl');
+    $routes->post('settings/media-base-url', 'Settings::saveMediaBaseUrl');
     $routes->get('settings', 'Settings::index');
     $routes->post('settings', 'Settings::update');
 

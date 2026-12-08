@@ -10,10 +10,17 @@ use Config\Services;
  * 預覽圖產生與 public/media/ 底下的安全檔案操作。
  *
  * 媒體檔案存於 public/media/{user_id}/，由 nginx 以 /media/ 直接提供；
- * 對外公開根網址來自 .env 的 app.mediaBaseURL（LINE 要求 https）。
+ * 對外公開根網址優先取自資料庫 settings.media_base_url，其次才是 .env 的
+ * app.mediaBaseURL（LINE 要求 https）。
  */
 class MediaService
 {
+    /** settings 資料表中儲存媒體公開網址的 key */
+    private const SETTINGS_KEY = 'media_base_url';
+
+    /** 同一個請求內快取 baseUrl 與來源，避免每次組網址都查一次資料庫 */
+    private static ?array $baseUrlCache = null;
+
     /** 一個範本最多附加的媒體數量（加上文字後仍為 LINE 單次 push 的 5 則上限） */
     public const MAX_PER_TEMPLATE = 4;
 
@@ -32,10 +39,110 @@ class MediaService
         return $app;
     }
 
-    /** 設定的公開根網址（去除結尾斜線；未設定時為空字串） */
+    /**
+     * 設定的公開根網址（去除結尾斜線；未設定時為空字串）。
+     *
+     * 取值順序：資料庫 settings.media_base_url（非空時）→ 環境變數
+     * app.mediaBaseURL → 未設定。讀資料庫失敗時記一筆 log 並改用環境變數，
+     * 不可以中斷發送流程。同一個請求內以 static 快取，存檔後請呼叫 resetCache()。
+     */
     public static function baseUrl(): string
     {
+        if (self::$baseUrlCache !== null) {
+            return self::$baseUrlCache['value'];
+        }
+
+        try {
+            $row          = db_connect()->table('settings')
+                ->where('key', self::SETTINGS_KEY)
+                ->get()->getRowArray();
+            $fromSettings = rtrim(trim((string) ($row['value'] ?? '')), '/');
+        } catch (\Throwable $e) {
+            log_message('error', '讀取 settings.' . self::SETTINGS_KEY . ' 失敗，改用環境變數：' . $e->getMessage());
+            $fromSettings = '';
+        }
+
+        if ($fromSettings !== '') {
+            self::$baseUrlCache = ['value' => $fromSettings, 'source' => 'settings'];
+
+            return $fromSettings;
+        }
+
+        $fromEnv = self::envBaseUrl();
+        self::$baseUrlCache = [
+            'value'  => $fromEnv,
+            'source' => $fromEnv === '' ? 'none' : 'env',
+        ];
+
+        return $fromEnv;
+    }
+
+    /** 目前公開根網址的來源：'settings'、'env' 或 'none' */
+    public static function source(): string
+    {
+        self::baseUrl();
+
+        return self::$baseUrlCache['source'] ?? 'none';
+    }
+
+    /** 清除同一個請求內的 baseUrl 快取（存檔後與測試使用） */
+    public static function resetCache(): void
+    {
+        self::$baseUrlCache = null;
+    }
+
+    /** 環境變數的公開根網址（去除前後空白與結尾斜線） */
+    private static function envBaseUrl(): string
+    {
         return rtrim(trim((string) (self::app()->mediaBaseURL ?? '')), '/');
+    }
+
+    /**
+     * 正規化使用者輸入的媒體公開網址。
+     *
+     * 空字串代表「清除設定」；去掉前後空白與結尾的 `/` 後，必須是帶 host 的
+     * https 網址，且不可有 query、fragment 或 userinfo，長度不超過 255。
+     * 格式不合法時丟出 \InvalidArgumentException，訊息為可直接顯示的 zh-TW。
+     *
+     * @throws \InvalidArgumentException
+     */
+    public static function normalizeBaseUrl(string $input): string
+    {
+        $url = trim($input);
+        if ($url === '') {
+            return '';
+        }
+
+        $url = rtrim($url, '/');
+
+        if (mb_strlen($url) > 255) {
+            throw new \InvalidArgumentException('媒體公開網址不可超過 255 個字元');
+        }
+        if (preg_match('/[\s\x00-\x1f\x7f\\\\]/', $url) === 1) {
+            throw new \InvalidArgumentException('媒體公開網址不可包含空白、控制字元或反斜線');
+        }
+
+        $parts = parse_url($url);
+        if ($parts === false) {
+            throw new \InvalidArgumentException('媒體公開網址格式不正確');
+        }
+        if (strtolower((string) ($parts['scheme'] ?? '')) !== 'https') {
+            throw new \InvalidArgumentException('媒體公開網址必須以 https:// 開頭');
+        }
+        if ((string) ($parts['host'] ?? '') === '') {
+            throw new \InvalidArgumentException('媒體公開網址必須包含網域（host）');
+        }
+        if (array_key_exists('user', $parts) || array_key_exists('pass', $parts)) {
+            throw new \InvalidArgumentException('媒體公開網址不可包含帳號或密碼（user:pass@）');
+        }
+        if (array_key_exists('query', $parts)) {
+            throw new \InvalidArgumentException('媒體公開網址不可包含查詢參數（? 之後的內容）');
+        }
+        if (array_key_exists('fragment', $parts)) {
+            throw new \InvalidArgumentException('媒體公開網址不可包含 # 片段');
+        }
+
+        return $url;
     }
 
     /** LINE 需要可公開下載的 HTTPS 網址 */

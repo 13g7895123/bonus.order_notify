@@ -367,7 +367,18 @@ export const api = {
     },
     settings: {
         get: async () => (await fetchWithAuth(`${API_URL}/settings`)).json(),
-        update: async (data) => fetchWithAuth(`${API_URL}/settings`, { method: 'POST', body: JSON.stringify(data) })
+        update: async (data) => fetchWithAuth(`${API_URL}/settings`, { method: 'POST', body: JSON.stringify(data) }),
+        mediaBaseUrl: {
+            get: async () => (await fetchWithAuth(`${API_URL}/settings/media-base-url`)).json(),
+            save: async (media_base_url) => fetchWithAuth(`${API_URL}/settings/media-base-url`, {
+                method: 'POST',
+                body: JSON.stringify({ media_base_url })
+            }),
+            test: async (media_base_url) => fetchWithAuth(`${API_URL}/settings/media-base-url/test`, {
+                method: 'POST',
+                body: JSON.stringify(media_base_url === undefined ? {} : { media_base_url })
+            })
+        }
     },
     messages: {
         list: async () => (await fetchWithAuth(`${API_URL}/messages`)).json()

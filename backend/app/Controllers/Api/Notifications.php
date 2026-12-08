@@ -156,8 +156,8 @@ class Notifications extends ResourceController
             }
 
             if (!MediaService::isConfigured()) {
-                $this->sendLog('warning', 'Rejected: template has media but app.mediaBaseURL is not a configured https URL');
-                return $this->fail('範本包含圖片或影片，但系統尚未設定媒體公開網址 app.mediaBaseURL（必須為 https），LINE 無法下載媒體，已拒絕發送。請聯絡管理員設定後再試。', 400);
+                $this->sendLog('warning', 'Rejected: template has media but the media base URL is not configured (settings.media_base_url / app.mediaBaseURL)');
+                return $this->fail('範本包含圖片或影片，但尚未設定媒體公開網址（必須為 https），LINE 無法下載媒體，已拒絕發送。請管理員到「設定」頁的「媒體公開網址」設定後再試。', 400);
             }
 
             foreach ($mediaRows as $media) {

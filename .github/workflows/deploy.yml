@@ -82,14 +82,16 @@ jobs:
             fi
             echo "=== 後端執行環境：$(docker compose exec -T php printenv CI_ENVIRONMENT) ==="
 
-            # 含媒體的範本需要公開的 HTTPS 網址讓 LINE 下載；未設定只警告，不讓部署失敗
+            # 含媒體的範本需要公開的 HTTPS 網址讓 LINE 下載；未設定只警告，不讓部署失敗。
+            # 這裡只看得到環境變數，資料庫的「設定」頁值可能已經可用，所以提醒管理員確認。
             MEDIA_BASE_URL=$(docker compose exec -T php printenv app.mediaBaseURL 2>/dev/null | tr -d '\r' || true)
             case "$MEDIA_BASE_URL" in
               https://*) ;;
               *)
-                echo "⚠ 警告: php 容器內的 app.mediaBaseURL 為「${MEDIA_BASE_URL}」，不是 https 網址。"
-                echo "  含圖片／影片的通知會被拒絕發送（LINE 需要公開的 HTTPS 網址下載媒體）。"
-                echo "  請在正式機根目錄 .env 設定 APP_MEDIA_BASE_URL=https://<公開網域>，再重建 php 容器："
+                echo "⚠ 警告: php 容器內的環境變數 app.mediaBaseURL 為「${MEDIA_BASE_URL}」，不是 https 網址。"
+                echo "  含圖片／影片的通知在未設定媒體公開網址時會被拒絕發送（LINE 需要公開的 HTTPS 網址下載媒體）。"
+                echo "  也可以在系統的「設定」頁設定（資料庫值優先）。"
+                echo "  若要用環境變數，請在正式機根目錄 .env 設定 APP_MEDIA_BASE_URL=https://<公開網域>，再重建 php 容器："
                 echo "    docker compose up -d --no-deps --force-recreate php"
                 ;;
             esac
