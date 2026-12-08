@@ -471,7 +471,7 @@ const Templates = () => {
                         padding: '1.25rem',
                         border: '1px solid var(--border-color)',
                         borderRadius: '10px',
-                        backgroundColor: 'rgba(255, 255, 255, 0.02)'
+                        backgroundColor: 'var(--surface-subtle)'
                     }}>
                         <div style={{
                             display: 'flex',
@@ -563,7 +563,7 @@ const Templates = () => {
                                 <div style={{
                                     height: '6px',
                                     borderRadius: '999px',
-                                    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                                    backgroundColor: 'var(--surface-strong)',
                                     overflow: 'hidden'
                                 }}>
                                     <div style={{
@@ -869,7 +869,7 @@ const Templates = () => {
                     </div>
 
                     {detectedVars.length > 0 && (
-                        <div style={{ marginTop: '1.5rem', padding: '1rem', border: '1px solid var(--border-color)', borderRadius: '8px', backgroundColor: 'rgba(255,255,255,0.02)' }}>
+                        <div style={{ marginTop: '1.5rem', padding: '1rem', border: '1px solid var(--border-color)', borderRadius: '8px', backgroundColor: 'var(--surface-subtle)' }}>
                             <h4 style={{ fontSize: '0.9rem', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                 <Table size={16} /> Excel 欄位對應設定
                             </h4>
@@ -990,7 +990,7 @@ const Templates = () => {
                                         <strong>變數設定：</strong>
                                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '4px' }}>
                                             {Object.entries(tmpl.variables).map(([k, v]) => (
-                                                <span key={k} style={{ background: 'rgba(255,255,255,0.05)', padding: '2px 6px', borderRadius: '4px' }}>
+                                                <span key={k} style={{ background: 'var(--surface-hover)', padding: '2px 6px', borderRadius: '4px' }}>
                                                     {k} &rarr; {v || '(未設定)'}
                                                 </span>
                                             ))}

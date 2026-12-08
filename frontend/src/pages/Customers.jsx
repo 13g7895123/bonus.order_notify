@@ -121,9 +121,9 @@ const Customers = () => {
                                             display: 'flex',
                                             alignItems: 'center',
                                             gap: '10px',
-                                            borderBottom: '1px solid rgba(255,255,255,0.05)'
+                                            borderBottom: '1px solid var(--divider)'
                                         }}
-                                        onMouseOver={e => e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.05)'}
+                                        onMouseOver={e => e.currentTarget.style.backgroundColor = 'var(--surface-hover)'}
                                         onMouseOut={e => e.currentTarget.style.backgroundColor = 'transparent'}
                                     >
                                         {u.picture_url ? (
@@ -169,7 +169,7 @@ const Customers = () => {
 
                     <Card style={{ padding: 0, overflow: 'hidden' }}>
                         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-                            <thead style={{ backgroundColor: 'rgba(255,255,255,0.05)', borderBottom: '1px solid var(--border-color)' }}>
+                            <thead style={{ backgroundColor: 'var(--surface-hover)', borderBottom: '1px solid var(--border-color)' }}>
                                 <tr>
                                     <th style={{ padding: '1rem', color: 'var(--text-secondary)', fontWeight: '600' }}>LINE 資訊</th>
                                     <th style={{ padding: '1rem', color: 'var(--text-secondary)', fontWeight: '600' }}>自定義名稱</th>
@@ -179,7 +179,7 @@ const Customers = () => {
                             <tbody>
                                 {customers.map(c => {
                                     return (
-                                        <tr key={c.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
+                                        <tr key={c.id} style={{ borderBottom: '1px solid var(--divider-faint)' }}>
                                             <td style={{ padding: '1rem' }}>
                                                 <div className="flex items-center gap-2">
                                                     {c.picture_url ? (

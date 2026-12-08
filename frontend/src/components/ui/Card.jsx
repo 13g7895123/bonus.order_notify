@@ -6,7 +6,7 @@ const Card = ({ children, title, action, style }) => {
             padding: '1.5rem',
             borderRadius: '12px',
             marginBottom: '1.5rem',
-            backgroundColor: 'rgba(30, 41, 59, 0.5)',
+            backgroundColor: 'var(--card-bg)',
             ...style
         }}>
             {(title || action) && (

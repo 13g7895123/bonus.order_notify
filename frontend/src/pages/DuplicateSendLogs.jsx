@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { api } from '../services/api';
 import Card from '../components/ui/Card';
 import { AlertOctagon, RefreshCw, User, ChevronLeft, ChevronRight, Calendar, Filter } from 'lucide-react';
+import { toneText } from '../utils/tone';
 
 const DuplicateSendLogs = () => {
     const [data, setData]           = useState(null);
@@ -55,7 +56,7 @@ const DuplicateSendLogs = () => {
                             <button key={u.user_id} onClick={() => setFilterUser(filterUser === String(u.user_id) ? '' : String(u.user_id))} style={{
                                 padding: '5px 12px', borderRadius: '20px', border: 'none', cursor: 'pointer',
                                 backgroundColor: filterUser === String(u.user_id) ? 'rgba(239,68,68,0.8)' : 'rgba(239,68,68,0.12)',
-                                color: filterUser === String(u.user_id) ? '#fff' : 'rgb(239,68,68)',
+                                color: filterUser === String(u.user_id) ? '#fff' : 'var(--danger)',
                                 fontSize: '0.8rem', fontWeight: '600',
                                 transition: 'all 0.15s',
                             }}>
@@ -157,7 +158,7 @@ const DuplicateSendLogs = () => {
                                                 </div>
                                             </td>
                                             <td style={td}>
-                                                <div style={{ fontSize: '0.8rem', color: '#10b981', whiteSpace: 'nowrap' }}>
+                                                <div style={{ fontSize: '0.8rem', color: 'var(--success)', whiteSpace: 'nowrap' }}>
                                                     {formatDate(log.original_sent_at)}
                                                 </div>
                                                 <div style={{ fontSize: '0.71rem', color: 'var(--text-secondary)' }}>（已於此時發送）</div>
@@ -192,7 +193,7 @@ const DuplicateSendLogs = () => {
 const SummaryCard = ({ label, value, color }) => (
     <Card style={{ padding: '1.25rem' }}>
         <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '6px' }}>{label}</div>
-        <div style={{ fontSize: '2.2rem', fontWeight: '800', color: `rgb(${color})`, lineHeight: 1 }}>{value}</div>
+        <div style={{ fontSize: '2.2rem', fontWeight: '800', color: toneText(color), lineHeight: 1 }}>{value}</div>
     </Card>
 );
 

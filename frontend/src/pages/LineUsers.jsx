@@ -103,7 +103,7 @@ const LineUsers = () => {
             ) : (
                 <Card style={{ padding: 0, overflow: 'hidden' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-                        <thead style={{ backgroundColor: 'rgba(255,255,255,0.05)', borderBottom: '1px solid var(--border-color)' }}>
+                        <thead style={{ backgroundColor: 'var(--surface-hover)', borderBottom: '1px solid var(--border-color)' }}>
                             <tr>
                                 <th style={{ padding: '1rem', color: 'var(--text-secondary)', fontWeight: '600' }}>頭像</th>
                                 <th style={{ padding: '1rem', color: 'var(--text-secondary)', fontWeight: '600' }}>顯示名稱</th>
@@ -114,7 +114,7 @@ const LineUsers = () => {
                         </thead>
                         <tbody>
                             {lineUsers.map(u => (
-                                <tr key={u.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
+                                <tr key={u.id} style={{ borderBottom: '1px solid var(--divider-faint)' }}>
                                     <td style={{ padding: '1rem' }}>
                                         {u.picture_url ? (
                                             <img src={u.picture_url} alt="" style={{ width: '40px', height: '40px', borderRadius: '50%' }} />

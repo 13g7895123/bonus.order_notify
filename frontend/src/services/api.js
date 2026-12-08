@@ -1,7 +1,7 @@
 // Use relative path - Nginx proxy will forward /api to backend
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 
-import Swal from 'sweetalert2';
+import Swal from '../utils/swal';
 
 const showSessionExpired = async () => {
     await Swal.fire({

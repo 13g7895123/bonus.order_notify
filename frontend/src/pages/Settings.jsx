@@ -297,7 +297,7 @@ const Settings = () => {
                             flex: 1,
                             display: 'block',
                             padding: '12px',
-                            backgroundColor: 'rgba(0,0,0,0.2)',
+                            backgroundColor: 'var(--surface-sunken)',
                             borderRadius: '8px',
                             fontSize: '0.85rem',
                             wordBreak: 'break-all',

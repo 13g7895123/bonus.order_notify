@@ -55,9 +55,9 @@ const UserApplications = () => {
 
     const getStatusBadge = (status) => {
         const styles = {
-            pending: { bg: 'rgba(245, 158, 11, 0.2)', color: '#f59e0b', icon: <Clock size={14} />, text: '待審核' },
-            approved: { bg: 'rgba(16, 185, 129, 0.2)', color: '#10b981', icon: <CheckCircle size={14} />, text: '已核准' },
-            rejected: { bg: 'rgba(239, 68, 68, 0.2)', color: '#ef4444', icon: <XCircle size={14} />, text: '已拒絕' }
+            pending: { bg: 'rgba(245, 158, 11, 0.2)', color: 'var(--warning)', icon: <Clock size={14} />, text: '待審核' },
+            approved: { bg: 'rgba(16, 185, 129, 0.2)', color: 'var(--success)', icon: <CheckCircle size={14} />, text: '已核准' },
+            rejected: { bg: 'rgba(239, 68, 68, 0.2)', color: 'var(--danger)', icon: <XCircle size={14} />, text: '已拒絕' }
         };
         const s = styles[status] || styles.pending;
         return (

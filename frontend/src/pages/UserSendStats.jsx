@@ -70,7 +70,7 @@ const SendDetailModal = ({ user, mode, month, onClose }) => {
 
     return (
         <div style={{
-            position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.7)',
+            position: 'fixed', inset: 0, backgroundColor: 'var(--overlay)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             zIndex: 9999, padding: '1.5rem', backdropFilter: 'blur(4px)'
         }}>
@@ -90,7 +90,7 @@ const SendDetailModal = ({ user, mode, month, onClose }) => {
                         </h2>
                         <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                             @{user.username}　共 {total} 筆發送記錄
-                            {total === 0 && <span style={{ color: '#f59e0b' }}>　（此功能上線前的歷史發送無記錄）</span>}
+                            {total === 0 && <span style={{ color: 'var(--warning)' }}>　（此功能上線前的歷史發送無記錄）</span>}
                         </p>
                     </div>
                     <button onClick={onClose} style={{
@@ -124,7 +124,7 @@ const SendDetailModal = ({ user, mode, month, onClose }) => {
                                         {/* Log header row */}
                                         <div style={{
                                             padding: '1rem 1.25rem',
-                                            backgroundColor: 'rgba(255,255,255,0.03)',
+                                            backgroundColor: 'var(--surface-faint)',
                                             display: 'flex', gap: '1.5rem', alignItems: 'flex-start',
                                             flexWrap: 'wrap'
                                         }}>
@@ -164,7 +164,7 @@ const SendDetailModal = ({ user, mode, month, onClose }) => {
                                                             ✓ 匹配 {log.xls_matched_count} 位
                                                         </span>
                                                         {log.xls_not_matched_count > 0 && (
-                                                            <span style={{ padding: '2px 8px', borderRadius: '4px', backgroundColor: 'rgba(245,158,11,0.12)', color: '#d97706' }}>
+                                                            <span style={{ padding: '2px 8px', borderRadius: '4px', backgroundColor: 'rgba(245,158,11,0.12)', color: 'var(--warning-strong)' }}>
                                                                 ⚠ 手動選取 {log.xls_not_matched_count} 位
                                                             </span>
                                                         )}
@@ -204,7 +204,7 @@ const SendDetailModal = ({ user, mode, month, onClose }) => {
                                             <div style={{
                                                 padding: '0.65rem 1.25rem',
                                                 borderTop: '1px solid var(--border-color)',
-                                                backgroundColor: 'rgba(255,255,255,0.02)',
+                                                backgroundColor: 'var(--surface-subtle)',
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 flexWrap: 'wrap',
@@ -266,7 +266,7 @@ const SendDetailModal = ({ user, mode, month, onClose }) => {
                                             <div style={{ borderTop: '1px solid var(--border-color)', overflowX: 'auto' }}>
                                                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem' }}>
                                                     <thead>
-                                                        <tr style={{ backgroundColor: 'rgba(255,255,255,0.03)' }}>
+                                                        <tr style={{ backgroundColor: 'var(--surface-faint)' }}>
                                                             <th style={{ ...detailTh, width: '130px' }}>客戶名稱</th>
                                                             <th style={{ ...detailTh, width: '80px', textAlign: 'center' }}>來源</th>
                                                             <th style={detailTh}>變數值</th>
@@ -279,7 +279,7 @@ const SendDetailModal = ({ user, mode, month, onClose }) => {
                                                         {(log.recipients || []).map(r => {
                                                             const vars = r.final_variables || {};
                                                             return (
-                                                                <tr key={r.id} style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+                                                                <tr key={r.id} style={{ borderTop: '1px solid var(--divider)' }}>
                                                                     <td style={{ ...detailTd, fontWeight: '500' }}>
                                                                         {r.customer_name || '—'}
                                                                         <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
@@ -290,7 +290,7 @@ const SendDetailModal = ({ user, mode, month, onClose }) => {
                                                                         {r.is_xls_matched ? (
                                                                             <span style={{ padding: '2px 6px', borderRadius: '4px', backgroundColor: 'rgba(16,185,129,0.12)', color: 'var(--success)', fontSize: '0.72rem' }}>XLS</span>
                                                                         ) : (
-                                                                            <span style={{ padding: '2px 6px', borderRadius: '4px', backgroundColor: 'rgba(245,158,11,0.12)', color: '#d97706', fontSize: '0.72rem' }}>手動</span>
+                                                                            <span style={{ padding: '2px 6px', borderRadius: '4px', backgroundColor: 'rgba(245,158,11,0.12)', color: 'var(--warning-strong)', fontSize: '0.72rem' }}>手動</span>
                                                                         )}
                                                                     </td>
                                                                     <td style={detailTd}>
@@ -443,7 +443,7 @@ const SuspendModal = ({ user, onClose, onSave }) => {
                         disabled={saving}
                         style={{
                             padding: '0.5rem 1.25rem', border: 'none', borderRadius: '8px',
-                            backgroundColor: '#dc2626', color: 'white', cursor: saving ? 'wait' : 'pointer',
+                            backgroundColor: 'var(--danger-strong)', color: 'white', cursor: saving ? 'wait' : 'pointer',
                             fontWeight: '600'
                         }}
                     >
@@ -595,7 +595,7 @@ const UserSendStats = () => {
                     <span>
                         查詢期間：<strong style={{ color: 'var(--text-primary)' }}>{periodLabel}</strong>
                         　共 <strong style={{ color: 'var(--text-primary)' }}>{users.length}</strong> 位使用者
-                        {!showAll && <span style={{ color: '#f59e0b' }}>
+                        {!showAll && <span style={{ color: 'var(--warning)' }}>
                         {mode === 'last_month' ? '（僅顯示上個月有發送的使用者）'
                             : mode === 'month' ? `（僅顯示 ${month} 有發送的使用者）`
                             : '（僅顯示曾發送過訊息的使用者）'}
@@ -659,7 +659,7 @@ const UserSendStats = () => {
                                                 <span style={{
                                                     display: 'inline-flex', alignItems: 'center', gap: '4px',
                                                     padding: '3px 10px', borderRadius: '20px',
-                                                    backgroundColor: 'rgba(220,38,38,0.15)', color: '#dc2626',
+                                                    backgroundColor: 'rgba(220,38,38,0.15)', color: 'var(--danger-strong)',
                                                     fontSize: '0.8rem', fontWeight: '600'
                                                 }}>
                                                     <Pause size={12} /> 暫停使用
@@ -668,7 +668,7 @@ const UserSendStats = () => {
                                                 <span style={{
                                                     display: 'inline-flex', alignItems: 'center', gap: '4px',
                                                     padding: '3px 10px', borderRadius: '20px',
-                                                    backgroundColor: 'rgba(34,197,94,0.15)', color: '#16a34a',
+                                                    backgroundColor: 'rgba(34,197,94,0.15)', color: 'var(--success-strong)',
                                                     fontSize: '0.8rem', fontWeight: '600'
                                                 }}>
                                                     <CheckCircle size={12} /> 正常
@@ -683,9 +683,9 @@ const UserSendStats = () => {
                                                     <XCircle size={12} /> 停用
                                                 </span>
                                             )}
-                                            {u.is_suspended && u.suspend_notice && (
+                                            {Boolean(u.is_suspended && u.suspend_notice) && (
                                                 <div style={{
-                                                    marginTop: '4px', fontSize: '0.75rem', color: '#dc2626',
+                                                    marginTop: '4px', fontSize: '0.75rem', color: 'var(--danger-strong)',
                                                     maxWidth: '180px', wordBreak: 'break-word'
                                                 }}>
                                                     {u.suspend_notice}
@@ -748,8 +748,8 @@ const UserSendStats = () => {
                                                     title="解除暫停"
                                                     style={{
                                                         padding: '5px 12px', borderRadius: '6px',
-                                                        border: '1px solid #16a34a', backgroundColor: 'rgba(34,197,94,0.1)',
-                                                        color: '#16a34a', cursor: 'pointer', fontSize: '0.8rem',
+                                                        border: '1px solid var(--success-strong)', backgroundColor: 'rgba(34,197,94,0.1)',
+                                                        color: 'var(--success-strong)', cursor: 'pointer', fontSize: '0.8rem',
                                                         display: 'inline-flex', alignItems: 'center', gap: '4px'
                                                     }}
                                                 >
@@ -761,8 +761,8 @@ const UserSendStats = () => {
                                                     title="暫停使用"
                                                     style={{
                                                         padding: '5px 12px', borderRadius: '6px',
-                                                        border: '1px solid #dc2626', backgroundColor: 'rgba(220,38,38,0.08)',
-                                                        color: '#dc2626', cursor: 'pointer', fontSize: '0.8rem',
+                                                        border: '1px solid var(--danger-strong)', backgroundColor: 'rgba(220,38,38,0.08)',
+                                                        color: 'var(--danger-strong)', cursor: 'pointer', fontSize: '0.8rem',
                                                         display: 'inline-flex', alignItems: 'center', gap: '4px'
                                                     }}
                                                 >

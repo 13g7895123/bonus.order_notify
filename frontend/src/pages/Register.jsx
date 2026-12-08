@@ -5,6 +5,7 @@ import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import { Send, UserPlus, ArrowLeft, CheckCircle } from 'lucide-react';
+import ThemeToggle from '../components/ThemeToggle';
 
 const Register = () => {
     const navigate = useNavigate();
@@ -69,6 +70,7 @@ const Register = () => {
                 backgroundColor: 'var(--bg-primary)',
                 padding: '1rem'
             }}>
+                <ThemeToggle style={{ position: 'fixed', top: '1rem', right: '1rem' }} />
                 <Card style={{ maxWidth: '400px', width: '100%', padding: '2rem', textAlign: 'center' }}>
                     <CheckCircle size={64} color="var(--success)" style={{ marginBottom: '1rem' }} />
                     <h2 style={{ marginBottom: '1rem', color: 'var(--success)' }}>註冊成功！</h2>
@@ -92,6 +94,7 @@ const Register = () => {
             backgroundColor: 'var(--bg-primary)',
             padding: '1rem'
         }}>
+            <ThemeToggle style={{ position: 'fixed', top: '1rem', right: '1rem' }} />
             <Card style={{ maxWidth: '420px', width: '100%', padding: '2rem' }}>
                 <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>

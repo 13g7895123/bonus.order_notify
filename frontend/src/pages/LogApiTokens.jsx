@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import Swal from 'sweetalert2';
+import Swal from '../utils/swal';
 import { api } from '../services/api';
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
@@ -44,7 +44,7 @@ const LogApiTokens = () => {
             title,
             html: `<p style="margin-bottom:8px">明文只會顯示這一次，關閉後無法再查看。</p>
                    <input id="log-token-value" readonly value="${token}"
-                     style="width:100%;padding:8px;font-family:monospace;font-size:0.85rem;border:1px solid #ccc;border-radius:6px" />`,
+                     style="width:100%;padding:8px;font-family:monospace;font-size:0.85rem;border:1px solid var(--border-color);border-radius:6px;background:var(--input-bg);color:var(--text-primary)" />`,
             confirmButtonText: '已複製保存',
             showDenyButton: true,
             denyButtonText: '複製',
@@ -94,7 +94,7 @@ const LogApiTokens = () => {
         const ok = await Swal.fire({
             icon: 'warning', title: `註銷「${t.name}」？`,
             text: '註銷後此 Token 永久失效，無法復原。',
-            showCancelButton: true, confirmButtonText: '註銷', confirmButtonColor: '#ef4444', cancelButtonText: '取消',
+            showCancelButton: true, confirmButtonText: '註銷', confirmButtonColor: 'var(--danger)', cancelButtonText: '取消',
         });
         if (!ok.isConfirmed) return;
         const res = await api.logTokens.revoke(t.id);
@@ -166,7 +166,7 @@ const LogApiTokens = () => {
                                                 <span style={{
                                                     padding: '2px 8px', borderRadius: '10px', fontSize: '0.75rem', fontWeight: 600,
                                                     backgroundColor: active ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)',
-                                                    color: active ? 'rgb(34,197,94)' : 'rgb(239,68,68)',
+                                                    color: active ? 'var(--success-alt)' : 'var(--danger)',
                                                 }}>{active ? '使用中' : '已註銷'}</span>
                                                 {active
                                                     ? t.expires_at && <div style={sub}>{t.expires_at} 自動註銷</div>

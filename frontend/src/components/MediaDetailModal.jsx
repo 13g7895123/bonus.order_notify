@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import Swal from 'sweetalert2';
+import Swal from '../utils/swal';
 import {
     X, Copy, Check, RefreshCw, Trash2, ExternalLink, Film, ImageOff,
     AlertTriangle, CheckCircle, XCircle, FileText, Send, Info, Download
@@ -134,12 +134,12 @@ const MediaDetailModal = ({ mediaId, onClose, onUpdated, onDeleted }) => {
             title: '確定刪除此媒體？',
             html: `<div style="text-align:left;font-size:0.9rem;">
                 <div>檔案名稱：<strong>${escapeHtml(detail.original_name || `#${detail.id}`)}</strong></div>
-                <div style="margin-top:4px;color:#94a3b8;">將一併刪除資料庫紀錄及磁碟原檔／預覽圖。</div>
+                <div style="margin-top:4px;color:var(--text-secondary);">將一併刪除資料庫紀錄及磁碟原檔／預覽圖。</div>
             </div>`,
             showCancelButton: true,
             confirmButtonText: '刪除',
             cancelButtonText: '取消',
-            confirmButtonColor: '#ef4444',
+            confirmButtonColor: 'var(--danger)',
         });
         if (!firstConfirm.isConfirmed) return;
 
@@ -169,12 +169,12 @@ const MediaDetailModal = ({ mediaId, onClose, onUpdated, onDeleted }) => {
                     html: `<div style="text-align:left;font-size:0.9rem;">
                         <p>${escapeHtml(err.message || '刪除後以下範本將移除此媒體：')}</p>
                         ${tplListHtml}
-                        <p style="margin-top:10px;color:#f59e0b;font-size:0.82rem;">若強制刪除，系統會嘗試從上述範本中移除此媒體；若移除後該範本文字與媒體皆為空，後端仍會拒絕刪除。</p>
+                        <p style="margin-top:10px;color:var(--warning);font-size:0.82rem;">若強制刪除，系統會嘗試從上述範本中移除此媒體；若移除後該範本文字與媒體皆為空，後端仍會拒絕刪除。</p>
                     </div>`,
                     showCancelButton: true,
                     confirmButtonText: '強制刪除 (force=1)',
                     cancelButtonText: '取消',
-                    confirmButtonColor: '#dc2626',
+                    confirmButtonColor: 'var(--danger-strong)',
                 });
                 if (forceConfirm.isConfirmed) {
                     try {
@@ -420,7 +420,7 @@ const MediaDetailModal = ({ mediaId, onClose, onUpdated, onDeleted }) => {
                                                 {sizeMismatch && (
                                                     <span style={{
                                                         padding: '1px 6px', borderRadius: '4px', fontSize: '0.72rem',
-                                                        backgroundColor: 'rgba(245, 158, 11, 0.16)', color: '#f59e0b', fontWeight: '600'
+                                                        backgroundColor: 'rgba(245, 158, 11, 0.16)', color: 'var(--warning)', fontWeight: '600'
                                                     }}>
                                                         與 DB 不一致
                                                     </span>
@@ -567,7 +567,7 @@ const MediaDetailModal = ({ mediaId, onClose, onUpdated, onDeleted }) => {
                         alignItems: 'center',
                         flexWrap: 'wrap',
                         gap: '0.75rem',
-                        backgroundColor: 'rgba(15, 23, 42, 0.4)',
+                        backgroundColor: 'var(--modal-footer-bg)',
                         flexShrink: 0,
                     }}>
                         <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>

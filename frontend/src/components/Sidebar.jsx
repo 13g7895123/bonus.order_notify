@@ -3,6 +3,7 @@ import { NavLink } from 'react-router-dom';
 import { LayoutDashboard, FileText, Users, Send, Settings, LogOut, MessageCircle, Shield, Activity, UserPlus, UserX, Webhook, BarChart2, AlertOctagon, KeyRound, HardDrive } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
+import ThemeToggle from './ThemeToggle';
 
 const Sidebar = () => {
     const { logout, user, setUser } = useAuth();
@@ -73,7 +74,7 @@ const Sidebar = () => {
                     marginBottom: '1rem',
                     fontSize: '0.85rem'
                 }}>
-                    <div style={{ color: '#f59e0b', fontWeight: '600', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <div style={{ color: 'var(--warning)', fontWeight: '600', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <UserX size={16} />
                         模擬登入中
                     </div>
@@ -86,7 +87,7 @@ const Sidebar = () => {
                         style={{
                             width: '100%',
                             padding: '8px',
-                            backgroundColor: '#f59e0b',
+                            backgroundColor: 'var(--warning)',
                             color: 'white',
                             border: 'none',
                             borderRadius: '6px',
@@ -132,7 +133,7 @@ const Sidebar = () => {
                         gap: '12px',
                         padding: '12px',
                         marginBottom: '0.5rem',
-                        backgroundColor: user.impersonating ? 'rgba(245, 158, 11, 0.1)' : 'rgba(255,255,255,0.03)',
+                        backgroundColor: user.impersonating ? 'rgba(245, 158, 11, 0.1)' : 'var(--surface-faint)',
                         borderRadius: '8px',
                         border: user.impersonating ? '1px solid rgba(245, 158, 11, 0.3)' : 'none'
                     }}>
@@ -140,7 +141,7 @@ const Sidebar = () => {
                             width: '36px',
                             height: '36px',
                             borderRadius: '50%',
-                            backgroundColor: user.impersonating ? '#f59e0b' : 'var(--accent-primary)',
+                            backgroundColor: user.impersonating ? 'var(--warning)' : 'var(--accent-primary)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -171,7 +172,7 @@ const Sidebar = () => {
                             </div>
                             <div style={{
                                 fontSize: '0.7rem',
-                                color: user.impersonating ? '#f59e0b' : 'var(--text-secondary)',
+                                color: user.impersonating ? 'var(--warning)' : 'var(--text-secondary)',
                                 display: 'flex',
                                 alignItems: 'center',
                                 gap: '4px',
@@ -188,6 +189,7 @@ const Sidebar = () => {
                         </div>
                     </div>
                 )}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <button
                     onClick={logout}
                     style={{
@@ -195,7 +197,8 @@ const Sidebar = () => {
                         alignItems: 'center',
                         gap: '12px',
                         padding: '12px',
-                        width: '100%',
+                        flex: 1,
+                        minWidth: 0,
                         borderRadius: '8px',
                         color: 'var(--danger)',
                         transition: 'all 0.2s',
@@ -210,6 +213,8 @@ const Sidebar = () => {
                     <LogOut size={20} />
                     <span>登出</span>
                 </button>
+                <ThemeToggle />
+                </div>
             </div>
         </div>
     );

@@ -4,10 +4,12 @@ import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { FileText, Users, Send, MessageSquare, AlertTriangle, Shield, TrendingUp, TrendingDown, Minus, UserCheck, Clock, CheckCircle, XCircle, Pause } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { toneText } from '../utils/tone';
 
 // ── Send Trend Section ────────────────────────────────────────────────────────
-const PALETTE = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#f97316'];
-const TOTAL_COLOR = '#94a3b8';
+// Series colours; dark values equal the original palette, light values are darker for contrast.
+const PALETTE = Array.from({ length: 8 }, (_, i) => `var(--chart-${i + 1})`);
+const TOTAL_COLOR = 'var(--chart-total)';
 
 const LineChart = ({ labels = [], series = [] }) => {
     const VW = 800, VH = 180;
@@ -30,23 +32,23 @@ const LineChart = ({ labels = [], series = [] }) => {
             {gridVals.map((v, idx) => (
                 <g key={idx}>
                     <line x1={PAD.left} y1={yAt(v)} x2={VW - PAD.right} y2={yAt(v)}
-                          stroke="rgba(255,255,255,0.06)" strokeWidth="1" />
+                          strokeWidth="1" style={{ stroke: 'var(--divider-muted)' }} />
                     <text x={PAD.left - 5} y={yAt(v)} textAnchor="end" fontSize="10"
-                          fill="#64748b" dominantBaseline="middle">{v}</text>
+                          dominantBaseline="middle" style={{ fill: 'var(--chart-axis)' }}>{v}</text>
                 </g>
             ))}
             <line x1={PAD.left} y1={PAD.top + CH} x2={VW - PAD.right} y2={PAD.top + CH}
-                  stroke="rgba(255,255,255,0.1)" strokeWidth="1" />
+                  strokeWidth="1" style={{ stroke: 'var(--divider-strong)' }} />
             {visible.map(s => {
                 const pts = s.data.map((v, i) => `${xAt(i)},${yAt(v)}`).join(' ');
                 return (
                     <g key={s.user_id}>
-                        <polyline points={pts} fill="none" stroke={s.color}
+                        <polyline points={pts} fill="none" style={{ stroke: s.color }}
                             strokeWidth={s.user_id === 'total' ? '1.5' : '2'}
                             strokeDasharray={s.user_id === 'total' ? '5,3' : undefined}
                             strokeLinejoin="round" strokeLinecap="round" />
                         {s.data.map((v, i) => v > 0 && (
-                            <circle key={i} cx={xAt(i)} cy={yAt(v)} r="3.5" fill={s.color}>
+                            <circle key={i} cx={xAt(i)} cy={yAt(v)} r="3.5" style={{ fill: s.color }}>
                                 <title>{`${s.label}: ${v}`}</title>
                             </circle>
                         ))}
@@ -56,7 +58,7 @@ const LineChart = ({ labels = [], series = [] }) => {
             {labels.map((lbl, i) => {
                 if (i % labelEvery !== 0 && i !== n - 1) return null;
                 return (
-                    <text key={i} x={xAt(i)} y={VH - 4} textAnchor="middle" fontSize="10" fill="#64748b">
+                    <text key={i} x={xAt(i)} y={VH - 4} textAnchor="middle" fontSize="10" style={{ fill: 'var(--chart-axis)' }}>
                         {lbl.fmt || lbl.label || lbl}
                     </text>
                 );
@@ -233,8 +235,8 @@ const AdminDashboard = () => {
                                 <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                                     <div style={{
                                         width: '24px', height: '24px', borderRadius: '50%',
-                                        backgroundColor: i === 0 ? 'rgba(245,158,11,0.2)' : 'rgba(255,255,255,0.06)',
-                                        color: i === 0 ? '#f59e0b' : 'var(--text-secondary)',
+                                        backgroundColor: i === 0 ? 'rgba(245,158,11,0.2)' : 'var(--surface-muted)',
+                                        color: i === 0 ? 'var(--warning)' : 'var(--text-secondary)',
                                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                                         fontSize: '0.75rem', fontWeight: '700', flexShrink: 0
                                     }}>{i + 1}</div>
@@ -270,14 +272,14 @@ const AdminDashboard = () => {
                         <tbody>
                             {(stats?.users || []).map(u => {
                                 const quotaPct = u.quota > 0 ? Math.min(100, (u.msgs_this_month / u.quota) * 100) : 0;
-                                const quotaColor = quotaPct >= 90 ? 'var(--danger)' : quotaPct >= 70 ? '#f59e0b' : 'var(--success)';
+                                const quotaColor = quotaPct >= 90 ? 'var(--danger)' : quotaPct >= 70 ? 'var(--warning)' : 'var(--success)';
                                 return (
                                     <tr key={u.id} style={{ borderBottom: '1px solid var(--border-color)', backgroundColor: u.is_suspended ? 'rgba(239,68,68,0.04)' : 'transparent' }}>
                                         <td style={td}>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                                 <div style={{
                                                     width: '8px', height: '8px', borderRadius: '50%', flexShrink: 0,
-                                                    backgroundColor: u.is_online ? '#10b981' : '#6b7280'
+                                                    backgroundColor: u.is_online ? 'var(--success)' : '#6b7280'
                                                 }} title={u.is_online ? '在線' : '離線'} />
                                                 <div>
                                                     <div style={{ fontWeight: '600' }}>{u.name || u.username}</div>
@@ -352,8 +354,15 @@ const UserDashboard = () => {
         if (!stats?.messages) return 'var(--success)';
         const percentage = (stats.messages.sent_this_month / stats.messages.quota) * 100;
         if (percentage >= 90) return 'var(--danger)';
-        if (percentage >= 70) return '#f59e0b';
+        if (percentage >= 70) return 'var(--warning)';
         return 'var(--success)';
+    };
+
+    // Tinted background for the quota icon; only the 70–90% (warning) range ever had one.
+    const getQuotaTint = () => {
+        if (!stats?.messages) return undefined;
+        const percentage = (stats.messages.sent_this_month / stats.messages.quota) * 100;
+        return percentage >= 70 && percentage < 90 ? 'rgba(245, 158, 11, 0.125)' : undefined;
     };
 
     const getQuotaPercentage = () => {
@@ -404,7 +413,7 @@ const UserDashboard = () => {
             <div style={{ marginTop: '2rem' }}>
                 <Card title="本月訊息配額">
                     <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
-                        <div style={{ padding: '0.75rem', backgroundColor: `${getQuotaColor()}20`, borderRadius: '10px', color: getQuotaColor() }}>
+                        <div style={{ padding: '0.75rem', backgroundColor: getQuotaTint(), borderRadius: '10px', color: getQuotaColor() }}>
                             <MessageSquare size={24} />
                         </div>
                         <div style={{ flex: 1 }}>
@@ -454,12 +463,12 @@ const UserDashboard = () => {
                             </button>
                         </Link>
                         <Link to="/templates" style={{ textDecoration: 'none' }}>
-                            <button style={{ padding: '10px 20px', backgroundColor: 'var(--bg-tertiary)', color: 'white', borderRadius: '8px', border: '1px solid var(--border-color)', cursor: 'pointer', fontWeight: '600' }}>
+                            <button style={{ padding: '10px 20px', backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-strong)', borderRadius: '8px', border: '1px solid var(--border-color)', cursor: 'pointer', fontWeight: '600' }}>
                                 管理範本
                             </button>
                         </Link>
                         <Link to="/settings" style={{ textDecoration: 'none' }}>
-                            <button style={{ padding: '10px 20px', backgroundColor: 'var(--bg-tertiary)', color: 'white', borderRadius: '8px', border: '1px solid var(--border-color)', cursor: 'pointer', fontWeight: '600' }}>
+                            <button style={{ padding: '10px 20px', backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-strong)', borderRadius: '8px', border: '1px solid var(--border-color)', cursor: 'pointer', fontWeight: '600' }}>
                                 調整配額
                             </button>
                         </Link>
@@ -480,7 +489,7 @@ const LoadingState = () => (
 const StatCard = ({ icon, color, label, value, sub }) => (
     <Card style={{ padding: '1.25rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.5rem' }}>
-            <div style={{ color: `rgb(${color})` }}>{icon}</div>
+            <div style={{ color: toneText(color) }}>{icon}</div>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{label}</div>
         </div>
         <div style={{ fontSize: '2rem', fontWeight: '800', lineHeight: 1 }}>{value ?? '-'}</div>
@@ -491,7 +500,7 @@ const StatCard = ({ icon, color, label, value, sub }) => (
 const Chip = ({ color, children }) => (
     <span style={{
         display: 'inline-block', padding: '2px 10px', borderRadius: '20px', fontSize: '0.75rem', fontWeight: '600',
-        backgroundColor: `rgba(${color},0.15)`, color: `rgb(${color})`
+        backgroundColor: `rgba(${color},0.15)`, color: toneText(color)
     }}>{children}</span>
 );
 

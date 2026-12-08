@@ -124,6 +124,17 @@ const ActivityLogs = () => {
         return colors[method] || '#6b7280';
     };
 
+    // Text colour for the method badge: same hues as above, darker in light mode for contrast.
+    const getMethodTextColor = (method) => {
+        const colors = {
+            'GET': 'var(--success)',
+            'POST': 'var(--accent-primary)',
+            'PUT': 'var(--warning)',
+            'DELETE': 'var(--danger)'
+        };
+        return colors[method] || 'var(--neutral)';
+    };
+
     const formatJson = (data) => {
         if (!data) return null;
         if (typeof data === 'object') {
@@ -261,7 +272,7 @@ const ActivityLogs = () => {
                     </div>
                 ) : (
                     <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.9rem' }}>
-                        <thead style={{ backgroundColor: 'rgba(255,255,255,0.05)', borderBottom: '1px solid var(--border-color)' }}>
+                        <thead style={{ backgroundColor: 'var(--surface-hover)', borderBottom: '1px solid var(--border-color)' }}>
                             <tr>
                                 <th style={{ padding: '0.75rem 1rem', color: 'var(--text-secondary)', fontWeight: '600' }}>時間</th>
                                 <th style={{ padding: '0.75rem 1rem', color: 'var(--text-secondary)', fontWeight: '600' }}>使用者</th>
@@ -279,7 +290,7 @@ const ActivityLogs = () => {
                                 <tr
                                     key={log.id}
                                     style={{
-                                        borderBottom: '1px solid rgba(255,255,255,0.03)',
+                                        borderBottom: '1px solid var(--divider-faint)',
                                         backgroundColor: (log.response_code < 200 || log.response_code >= 300 || sendIssue) ? 'rgba(239, 68, 68, 0.05)' : 'transparent'
                                     }}
                                 >
@@ -291,7 +302,7 @@ const ActivityLogs = () => {
                                             padding: '2px 8px',
                                             borderRadius: '4px',
                                             backgroundColor: getMethodColor(log.method) + '20',
-                                            color: getMethodColor(log.method),
+                                            color: getMethodTextColor(log.method),
                                             fontWeight: '600',
                                             fontSize: '0.8rem'
                                         }}>
@@ -372,7 +383,7 @@ const ActivityLogs = () => {
                     left: 0,
                     right: 0,
                     bottom: 0,
-                    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                    backgroundColor: 'var(--overlay)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -452,7 +463,7 @@ const ActivityLogs = () => {
                                                 padding: '2px 8px',
                                                 borderRadius: '4px',
                                                 backgroundColor: getMethodColor(detailLog.method) + '20',
-                                                color: getMethodColor(detailLog.method),
+                                                color: getMethodTextColor(detailLog.method),
                                                 fontWeight: '600',
                                                 fontSize: '0.85rem'
                                             }}>

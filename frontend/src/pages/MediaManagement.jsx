@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import Swal from 'sweetalert2';
+import Swal from '../utils/swal';
 import {
     HardDrive, Image as ImageIcon, Film, Database, RefreshCw, Search, Filter,
     Trash2, Eye, CheckCircle, AlertTriangle, XCircle, ChevronLeft, ChevronRight,
@@ -215,7 +215,7 @@ const MediaManagement = () => {
                 title: '批次刪除確認',
                 html: `<div style="text-align:left;font-size:0.9rem;">
                     <p>已選取 <strong>${selectedIds.length}</strong> 筆媒體，其中 <strong>${referencedCount}</strong> 筆正被範本引用。</p>
-                    <p style="margin-top:8px;color:#94a3b8;font-size:0.84rem;">
+                    <p style="margin-top:8px;color:var(--text-secondary);font-size:0.84rem;">
                         若選擇「強制刪除全部」，系統會從可移除的範本中移出該媒體（若範本移除後文字與媒體皆為空仍會拒絕）；若選擇「僅刪未引用」，被引用的項目將回報失敗並保留。
                     </p>
                 </div>`,
@@ -224,8 +224,8 @@ const MediaManagement = () => {
                 confirmButtonText: '強制刪除全部',
                 denyButtonText: '僅刪未引用',
                 cancelButtonText: '取消',
-                confirmButtonColor: '#dc2626',
-                denyButtonColor: '#3b82f6',
+                confirmButtonColor: 'var(--danger-strong)',
+                denyButtonColor: 'var(--accent-primary)',
             });
             if (choice.isDismissed) return;
             force = choice.isConfirmed;
@@ -237,7 +237,7 @@ const MediaManagement = () => {
                 showCancelButton: true,
                 confirmButtonText: '確認刪除',
                 cancelButtonText: '取消',
-                confirmButtonColor: '#ef4444',
+                confirmButtonColor: 'var(--danger)',
             });
             if (!confirmRes.isConfirmed) return;
         }
@@ -251,7 +251,7 @@ const MediaManagement = () => {
 
             const failedHtml = failed.length > 0
                 ? `<div style="margin-top:10px;text-align:left;max-height:180px;overflow-y:auto;font-size:0.82rem;background:rgba(239,68,68,0.08);padding:8px 10px;border-radius:6px;">
-                    <div style="font-weight:600;color:#ef4444;margin-bottom:4px;">失敗項目（${failed.length} 筆）：</div>
+                    <div style="font-weight:600;color:var(--danger);margin-bottom:4px;">失敗項目（${failed.length} 筆）：</div>
                     ${failed.map(f => `<div>#${escapeHtml(f.id)}：${escapeHtml(f.error || '刪除失敗')}</div>`).join('')}
                 </div>`
                 : '';
@@ -306,12 +306,12 @@ const MediaManagement = () => {
             title: '確認清除孤兒檔？',
             html: `<div style="font-size:0.9rem;">
                 確定要刪除選取的 <strong>${selectedOrphans.length}</strong> 個孤兒檔案嗎？
-                <div style="margin-top:6px;color:#94a3b8;">預計釋放空間：${escapeHtml(formatBytes(totalSelectedBytes))}</div>
+                <div style="margin-top:6px;color:var(--text-secondary);">預計釋放空間：${escapeHtml(formatBytes(totalSelectedBytes))}</div>
             </div>`,
             showCancelButton: true,
             confirmButtonText: '確認清除',
             cancelButtonText: '取消',
-            confirmButtonColor: '#ef4444',
+            confirmButtonColor: 'var(--danger)',
         });
         if (!confirmRes.isConfirmed) return;
 
@@ -356,7 +356,7 @@ const MediaManagement = () => {
     const diskFree = Number(stats?.disk?.free_bytes ?? 0);
     const diskUsed = Math.max(0, diskTotal - diskFree);
     const diskUsedPct = diskTotal > 0 ? Math.min(100, Math.max(0, (diskUsed / diskTotal) * 100)) : 0;
-    const diskBarColor = diskUsedPct >= 90 ? '#ef4444' : diskUsedPct >= 75 ? '#f59e0b' : 'var(--accent-primary)';
+    const diskBarColor = diskUsedPct >= 90 ? 'var(--danger)' : diskUsedPct >= 75 ? 'var(--warning)' : 'var(--accent-primary)';
 
     const byUser = useMemo(() => (Array.isArray(stats?.by_user) ? stats.by_user : []), [stats]);
     const hasActiveFilter = Object.entries(filters).some(([k, v]) => v !== DEFAULT_FILTERS[k]);
@@ -437,13 +437,13 @@ const MediaManagement = () => {
                             sub={stats ? `共佔用 ${formatBytes(stats.total_bytes)}` : ''}
                         />
                         <StatCard
-                            icon={<ImageIcon size={20} color="#10b981" />}
+                            icon={<ImageIcon size={20} color="var(--success)" />}
                             label="圖片 / 影片數量"
                             value={statsLoading ? '...' : `${stats?.image_count ?? 0} / ${stats?.video_count ?? 0}`}
                             sub="圖片張數 / 影片部數"
                         />
                         <StatCard
-                            icon={<Film size={20} color="#f59e0b" />}
+                            icon={<Film size={20} color="var(--warning)" />}
                             label="媒體總容量"
                             value={statsLoading ? '...' : formatBytes(stats?.total_bytes)}
                             sub="所有使用者媒體合計"
@@ -451,7 +451,7 @@ const MediaManagement = () => {
                         <div className="glass" style={{
                             padding: '1.15rem 1.25rem',
                             borderRadius: '12px',
-                            backgroundColor: 'rgba(30, 41, 59, 0.5)',
+                            backgroundColor: 'var(--card-bg)',
                             display: 'flex',
                             flexDirection: 'column',
                             justifyContent: 'space-between',
@@ -471,7 +471,7 @@ const MediaManagement = () => {
                                     width: '100%',
                                     height: '8px',
                                     borderRadius: '999px',
-                                    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+                                    backgroundColor: 'var(--surface-raised)',
                                     overflow: 'hidden',
                                     marginBottom: '5px',
                                 }}>
@@ -535,7 +535,7 @@ const MediaManagement = () => {
                                                 borderRadius: '20px',
                                                 border: '1px solid',
                                                 borderColor: active ? 'var(--accent-primary)' : 'var(--border-color)',
-                                                backgroundColor: active ? 'var(--accent-primary)' : 'rgba(255, 255, 255, 0.04)',
+                                                backgroundColor: active ? 'var(--accent-primary)' : 'var(--surface-soft)',
                                                 color: active ? '#fff' : 'var(--text-primary)',
                                                 fontSize: '0.8rem',
                                                 display: 'inline-flex',
@@ -800,7 +800,7 @@ const MediaManagement = () => {
                                                     <tr
                                                         key={item.id}
                                                         style={{
-                                                            borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+                                                            borderBottom: '1px solid var(--divider-muted)',
                                                             backgroundColor: checked ? 'rgba(59, 130, 246, 0.07)' : 'transparent',
                                                         }}
                                                     >
@@ -867,7 +867,7 @@ const MediaManagement = () => {
                                                                 fontSize: '0.76rem',
                                                                 fontWeight: '600',
                                                                 backgroundColor: item.type === 'video' ? 'rgba(245, 158, 11, 0.14)' : 'rgba(59, 130, 246, 0.14)',
-                                                                color: item.type === 'video' ? '#f59e0b' : 'var(--accent-primary)',
+                                                                color: item.type === 'video' ? 'var(--warning)' : 'var(--accent-primary)',
                                                             }}>
                                                                 {item.type === 'video' ? <Film size={12} /> : <ImageIcon size={12} />}
                                                                 {item.type === 'video' ? '影片' : '圖片'}
@@ -1049,13 +1049,13 @@ const MediaManagement = () => {
                                     sub="public/media 目錄檔案總數"
                                 />
                                 <StatCard
-                                    icon={<FileWarning size={20} color={integrityData.missing.length > 0 ? '#ef4444' : '#10b981'} />}
+                                    icon={<FileWarning size={20} color={integrityData.missing.length > 0 ? 'var(--danger)' : 'var(--success)'} />}
                                     label="DB 缺檔紀錄"
                                     value={`${integrityData.missing.length} 筆`}
                                     sub="DB 有紀錄但磁碟缺原檔或預覽圖"
                                 />
                                 <StatCard
-                                    icon={<FolderX size={20} color={integrityData.orphans.length > 0 ? '#f59e0b' : '#10b981'} />}
+                                    icon={<FolderX size={20} color={integrityData.orphans.length > 0 ? 'var(--warning)' : 'var(--success)'} />}
                                     label="磁碟孤兒檔"
                                     value={`${integrityData.orphans.length} 個`}
                                     sub={`合計 ${formatBytes(orphanTotalBytes)}`}
@@ -1085,7 +1085,7 @@ const MediaManagement = () => {
                                             </thead>
                                             <tbody>
                                                 {integrityData.missing.map(m => (
-                                                    <tr key={m.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+                                                    <tr key={m.id} style={{ borderBottom: '1px solid var(--divider-muted)' }}>
                                                         <td style={{ ...tdStyle, fontFamily: 'monospace', fontWeight: '600' }}>#{m.id}</td>
                                                         <td style={tdStyle}>使用者 #{m.user_id}</td>
                                                         <td style={tdStyle}>
@@ -1173,7 +1173,7 @@ const MediaManagement = () => {
                                                         <tr
                                                             key={o.path}
                                                             style={{
-                                                                borderBottom: '1px solid rgba(255,255,255,0.06)',
+                                                                borderBottom: '1px solid var(--divider-muted)',
                                                                 backgroundColor: checked ? 'rgba(239, 68, 68, 0.08)' : 'transparent',
                                                             }}
                                                         >
@@ -1235,7 +1235,7 @@ const TabButton = ({ active, onClick, icon, label, badge = null, badgeDanger = f
             borderRadius: '10px',
             border: '1px solid',
             borderColor: active ? 'var(--accent-primary)' : 'var(--border-color)',
-            backgroundColor: active ? 'var(--accent-primary)' : 'rgba(30, 41, 59, 0.5)',
+            backgroundColor: active ? 'var(--accent-primary)' : 'var(--card-bg)',
             color: active ? '#fff' : 'var(--text-primary)',
             fontWeight: active ? '600' : '500',
             fontSize: '0.9rem',
@@ -1270,7 +1270,7 @@ const StatCard = ({ icon, label, value, sub }) => (
     <div className="glass" style={{
         padding: '1.15rem 1.25rem',
         borderRadius: '12px',
-        backgroundColor: 'rgba(30, 41, 59, 0.5)',
+        backgroundColor: 'var(--card-bg)',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',

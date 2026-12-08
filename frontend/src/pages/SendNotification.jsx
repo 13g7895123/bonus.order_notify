@@ -26,7 +26,7 @@ const LinePreviewBubble = ({ htmlContent, mediaList = [] }) => {
             gap: '8px',
             padding: '12px',
             borderRadius: '10px',
-            backgroundColor: '#0f172a',
+            backgroundColor: 'var(--bg-primary)',
             border: '1px solid var(--border-color)'
         }}>
             {hasText && (
@@ -147,7 +147,7 @@ const LinePreviewBubble = ({ htmlContent, mediaList = [] }) => {
 
 const RESULT_TONES = {
     success: { bg: 'rgba(16, 185, 129, 0.1)', color: 'var(--success)', border: 'var(--success)' },
-    warning: { bg: 'rgba(234, 179, 8, 0.1)', color: '#b45309', border: '#f59e0b' },
+    warning: { bg: 'rgba(234, 179, 8, 0.1)', color: 'var(--warning-text)', border: 'var(--warning)' },
     error:   { bg: 'rgba(239, 68, 68, 0.1)', color: 'var(--danger)', border: 'var(--danger)' },
 };
 
@@ -565,25 +565,25 @@ const SendNotification = () => {
     return (
         <div>
             <style>{`
-                .var-system { color: #10b981; font-weight: bold; background: rgba(16, 185, 129, 0.1); padding: 0 4px; border-radius: 4px; }
-                .var-empty { color: #ef4444; font-weight: bold; background: rgba(239, 68, 68, 0.1); padding: 0 4px; border-radius: 4px; }
-                .var-filled { color: #3b82f6; font-weight: bold; background: rgba(59, 130, 246, 0.1); padding: 0 4px; border-radius: 4px; }
+                .var-system { color: var(--success); font-weight: bold; background: rgba(16, 185, 129, 0.1); padding: 0 4px; border-radius: 4px; }
+                .var-empty { color: var(--danger); font-weight: bold; background: rgba(239, 68, 68, 0.1); padding: 0 4px; border-radius: 4px; }
+                .var-filled { color: var(--accent-primary); font-weight: bold; background: rgba(59, 130, 246, 0.1); padding: 0 4px; border-radius: 4px; }
                 .modal-overlay {
                     position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-                    background: rgba(0, 0, 0, 0.7);
+                    background: var(--overlay);
                     display: flex; justify-content: center; align-items: center;
                     z-index: 1000;
                     backdrop-filter: blur(5px);
                 }
                 .modal-content {
-                    background: #1e1e2d; /* Assuming dark theme bg */
+                    background: var(--modal-bg);
                     padding: 2rem;
                     border-radius: 12px;
                     width: 90%; max-width: 600px;
                     max-height: 90vh;
                     overflow-y: auto;
                     border: 1px solid var(--border-color);
-                    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+                    box-shadow: var(--shadow);
                 }
             `}</style>
 
@@ -608,7 +608,7 @@ const SendNotification = () => {
                                     borderRadius: '999px',
                                     fontSize: '0.82rem',
                                     fontWeight: '600',
-                                    backgroundColor: selectedMedia.length > 0 ? 'rgba(59, 130, 246, 0.18)' : 'rgba(255, 255, 255, 0.06)',
+                                    backgroundColor: selectedMedia.length > 0 ? 'rgba(59, 130, 246, 0.18)' : 'var(--surface-muted)',
                                     color: selectedMedia.length > 0 ? 'var(--accent-primary)' : 'var(--text-secondary)',
                                     border: `1px solid ${selectedMedia.length > 0 ? 'rgba(59, 130, 246, 0.35)' : 'var(--border-color)'}`
                                 }}>
@@ -627,7 +627,7 @@ const SendNotification = () => {
                                         borderRadius: '6px',
                                         backgroundColor: xlsMappedWithoutFallback.length > 0 ? 'rgba(239,68,68,0.1)' : 'rgba(234,179,8,0.1)',
                                         border: `1px solid ${xlsMappedWithoutFallback.length > 0 ? 'rgba(239,68,68,0.4)' : 'rgba(234,179,8,0.4)'}`,
-                                        color: xlsMappedWithoutFallback.length > 0 ? 'var(--danger)' : '#b45309',
+                                        color: xlsMappedWithoutFallback.length > 0 ? 'var(--danger)' : 'var(--warning-text)',
                                         fontSize: '0.85rem',
                                         display: 'flex',
                                         gap: '8px',
@@ -699,7 +699,7 @@ const SendNotification = () => {
                         </div>
 
                         {variables.length > 0 && (
-                            <div style={{ marginBottom: '1.5rem', padding: '1rem', border: '1px solid var(--border-color)', borderRadius: '8px', backgroundColor: 'rgba(255,255,255,0.02)' }}>
+                            <div style={{ marginBottom: '1.5rem', padding: '1rem', border: '1px solid var(--border-color)', borderRadius: '8px', backgroundColor: 'var(--surface-subtle)' }}>
                                 <h4 style={{ fontSize: '0.9rem', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                     <Settings size={14} /> 填寫變數
                                 </h4>
@@ -764,7 +764,7 @@ const SendNotification = () => {
                         )}
 
                         {selectedTemplate && (
-                            <div style={{ padding: '1rem', backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
+                            <div style={{ padding: '1rem', backgroundColor: 'var(--surface-faint)', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem' }}>
                                     <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>LINE 訊息預覽：</span>
                                     {selectedMedia.length > 0 && (
@@ -870,7 +870,7 @@ const SendNotification = () => {
                                 padding: '1rem',
                                 border: '1px solid var(--border-color)',
                                 borderRadius: '8px',
-                                backgroundColor: 'rgba(255,255,255,0.02)'
+                                backgroundColor: 'var(--surface-subtle)'
                             }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.8rem' }}>
                                     <h4 style={{ fontSize: '0.9rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -931,7 +931,7 @@ const SendNotification = () => {
                                     onClick={() => toggleCustomer(c.id)}
                                     style={{
                                         padding: '12px',
-                                        borderBottom: '1px solid rgba(255,255,255,0.05)',
+                                        borderBottom: '1px solid var(--divider)',
                                         cursor: 'pointer',
                                         backgroundColor: selectedCustomers.includes(c.id) ? 'rgba(59, 130, 246, 0.12)' : 'transparent',
                                         display: 'flex',

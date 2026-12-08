@@ -4,7 +4,7 @@ const Input = ({ label, type = 'text', value, onChange, placeholder, style, mult
     const inputStyle = {
         width: '100%',
         padding: '12px',
-        backgroundColor: 'var(--bg-secondary)',
+        backgroundColor: 'var(--input-bg)',
         border: '1px solid var(--border-color)',
         borderRadius: '8px',
         color: 'var(--text-primary)',

@@ -121,7 +121,7 @@ const WebhookLogs = () => {
             case 'error':
                 return <AlertCircle size={18} style={{ color: 'var(--danger)' }} />;
             case 'warning':
-                return <AlertTriangle size={18} style={{ color: '#f59e0b' }} />;
+                return <AlertTriangle size={18} style={{ color: 'var(--warning)' }} />;
             case 'info':
             default:
                 return <Info size={18} style={{ color: 'var(--text-secondary)' }} />;
@@ -132,7 +132,7 @@ const WebhookLogs = () => {
         switch (status) {
             case 'success': return 'var(--success)';
             case 'error': return 'var(--danger)';
-            case 'warning': return '#f59e0b';
+            case 'warning': return 'var(--warning)';
             default: return 'var(--text-secondary)';
         }
     };
@@ -146,7 +146,7 @@ const WebhookLogs = () => {
                 padding: '4px 8px', 
                 borderRadius: '4px', 
                 backgroundColor: 'rgba(16, 185, 129, 0.1)', 
-                color: '#10b981',
+                color: 'var(--success)',
                 fontSize: '0.85rem',
                 fontWeight: '500'
             }}>
@@ -160,7 +160,7 @@ const WebhookLogs = () => {
                 padding: '4px 8px', 
                 borderRadius: '4px', 
                 backgroundColor: 'rgba(239, 68, 68, 0.1)', 
-                color: '#ef4444',
+                color: 'var(--danger)',
                 fontSize: '0.85rem',
                 fontWeight: '500'
             }}>
@@ -174,7 +174,7 @@ const WebhookLogs = () => {
                 padding: '4px 8px', 
                 borderRadius: '4px', 
                 backgroundColor: 'rgba(239, 68, 68, 0.1)', 
-                color: '#ef4444',
+                color: 'var(--danger)',
                 fontSize: '0.85rem',
                 fontWeight: '500'
             }}>
@@ -202,7 +202,7 @@ const WebhookLogs = () => {
                             alignItems: 'center',
                             gap: '0.5rem',
                             padding: '0.75rem 1.5rem',
-                            backgroundColor: '#10b981',
+                            backgroundColor: 'var(--success)',
                             color: 'white',
                             border: 'none',
                             borderRadius: '8px',
@@ -258,7 +258,7 @@ const WebhookLogs = () => {
                         border: '1px solid var(--border-color)'
                     }}>
                         <div style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>成功請求</div>
-                        <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#10b981' }}>{stats.successful_requests}</div>
+                        <div style={{ fontSize: '2rem', fontWeight: 'bold', color: 'var(--success)' }}>{stats.successful_requests}</div>
                     </div>
                     <div style={{ 
                         padding: '1.5rem', 
@@ -267,7 +267,7 @@ const WebhookLogs = () => {
                         border: '1px solid var(--border-color)'
                     }}>
                         <div style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>失敗請求</div>
-                        <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#ef4444' }}>{stats.failed_requests}</div>
+                        <div style={{ fontSize: '2rem', fontWeight: 'bold', color: 'var(--danger)' }}>{stats.failed_requests}</div>
                     </div>
                     <div style={{ 
                         padding: '1.5rem', 
@@ -276,7 +276,7 @@ const WebhookLogs = () => {
                         border: '1px solid var(--border-color)'
                     }}>
                         <div style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>測試請求</div>
-                        <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#f59e0b' }}>{stats.test_requests}</div>
+                        <div style={{ fontSize: '2rem', fontWeight: 'bold', color: 'var(--warning)' }}>{stats.test_requests}</div>
                     </div>
                     <div style={{ 
                         padding: '1.5rem', 
@@ -476,7 +476,7 @@ const WebhookLogs = () => {
                                                     <span style={{ 
                                                         marginLeft: '0.5rem',
                                                         fontSize: '0.75rem', 
-                                                        color: '#f59e0b',
+                                                        color: 'var(--warning)',
                                                         backgroundColor: 'rgba(245, 158, 11, 0.1)',
                                                         padding: '2px 6px',
                                                         borderRadius: '4px'
@@ -655,7 +655,7 @@ const WebhookLogs = () => {
                                         {selectedLog.signature_valid !== null && (
                                             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                                                 <span style={{ color: 'var(--text-secondary)' }}>簽章驗證:</span>
-                                                <span style={{ color: selectedLog.signature_valid === 1 ? '#10b981' : '#ef4444' }}>
+                                                <span style={{ color: selectedLog.signature_valid === 1 ? 'var(--success)' : 'var(--danger)' }}>
                                                     {selectedLog.signature_valid === 1 ? '✓ 通過' : '✗ 失敗'}
                                                 </span>
                                             </div>
@@ -683,13 +683,13 @@ const WebhookLogs = () => {
                                 {/* Error Message */}
                                 {selectedLog.error_message && (
                                     <div>
-                                        <h3 style={{ fontSize: '1rem', fontWeight: '600', marginBottom: '0.75rem', color: '#ef4444' }}>錯誤訊息</h3>
+                                        <h3 style={{ fontSize: '1rem', fontWeight: '600', marginBottom: '0.75rem', color: 'var(--danger)' }}>錯誤訊息</h3>
                                         <div style={{ 
                                             padding: '1rem', 
                                             backgroundColor: 'rgba(239, 68, 68, 0.1)', 
                                             borderRadius: '6px',
                                             fontSize: '0.875rem',
-                                            color: '#ef4444'
+                                            color: 'var(--danger)'
                                         }}>
                                             {selectedLog.error_message}
                                         </div>
@@ -702,7 +702,7 @@ const WebhookLogs = () => {
                                         <h3 style={{ fontSize: '1rem', fontWeight: '600', marginBottom: '0.75rem' }}>請求內容</h3>
                                         <pre style={{ 
                                             padding: '1rem', 
-                                            backgroundColor: 'rgba(0, 0, 0, 0.2)', 
+                                            backgroundColor: 'var(--surface-sunken)', 
                                             borderRadius: '6px',
                                             fontSize: '0.75rem',
                                             overflow: 'auto',
@@ -719,7 +719,7 @@ const WebhookLogs = () => {
                                         <h3 style={{ fontSize: '1rem', fontWeight: '600', marginBottom: '0.75rem' }}>回應內容</h3>
                                         <pre style={{ 
                                             padding: '1rem', 
-                                            backgroundColor: 'rgba(0, 0, 0, 0.2)', 
+                                            backgroundColor: 'var(--surface-sunken)', 
                                             borderRadius: '6px',
                                             fontSize: '0.75rem',
                                             overflow: 'auto',
@@ -765,7 +765,7 @@ const WebhookLogs = () => {
                     left: 0,
                     right: 0,
                     bottom: 0,
-                    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                    backgroundColor: 'var(--overlay)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -794,7 +794,7 @@ const WebhookLogs = () => {
                             zIndex: 1
                         }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                                <Zap size={24} style={{ color: '#10b981' }} />
+                                <Zap size={24} style={{ color: 'var(--success)' }} />
                                 <div>
                                     <h2 style={{ fontSize: '1.25rem', fontWeight: 'bold' }}>
                                         Webhook 連通性測試
@@ -871,9 +871,9 @@ const WebhookLogs = () => {
                                             fontSize: '0.85rem',
                                             color: 'var(--text-secondary)'
                                         }}>
-                                            <Info size={18} style={{ color: '#3b82f6', flexShrink: 0, marginTop: '2px' }} />
+                                            <Info size={18} style={{ color: 'var(--accent-primary)', flexShrink: 0, marginTop: '2px' }} />
                                             <div>
-                                                <div style={{ fontWeight: '600', color: '#3b82f6', marginBottom: '0.5rem' }}>
+                                                <div style={{ fontWeight: '600', color: 'var(--accent-primary)', marginBottom: '0.5rem' }}>
                                                     測試說明
                                                 </div>
                                                 <ul style={{ margin: '0', paddingLeft: '1.25rem', lineHeight: '1.6' }}>
@@ -893,7 +893,7 @@ const WebhookLogs = () => {
                                         style={{
                                             width: '100%',
                                             padding: '0.75rem',
-                                            backgroundColor: selectedUserId && !testLoading ? '#10b981' : 'var(--bg-secondary)',
+                                            backgroundColor: selectedUserId && !testLoading ? 'var(--success)' : 'var(--bg-secondary)',
                                             color: selectedUserId && !testLoading ? 'white' : 'var(--text-secondary)',
                                             border: 'none',
                                             borderRadius: '8px',
@@ -988,7 +988,7 @@ const WebhookLogs = () => {
                                                                 <pre style={{
                                                                     marginTop: '0.5rem',
                                                                     padding: '0.75rem',
-                                                                    backgroundColor: 'rgba(0, 0, 0, 0.2)',
+                                                                    backgroundColor: 'var(--surface-sunken)',
                                                                     borderRadius: '6px',
                                                                     fontSize: '0.75rem',
                                                                     overflow: 'auto',

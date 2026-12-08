@@ -304,7 +304,7 @@ const UserManagement = () => {
             case 'error':
                 return <AlertCircle size={18} style={{ color: 'var(--danger)' }} />;
             case 'warning':
-                return <AlertTriangle size={18} style={{ color: '#f59e0b' }} />;
+                return <AlertTriangle size={18} style={{ color: 'var(--warning)' }} />;
             case 'info':
             case 'skipped':
             default:
@@ -316,7 +316,7 @@ const UserManagement = () => {
         switch (status) {
             case 'success': return 'var(--success)';
             case 'error': return 'var(--danger)';
-            case 'warning': return '#f59e0b';
+            case 'warning': return 'var(--warning)';
             default: return 'var(--text-secondary)';
         }
     };
@@ -510,7 +510,7 @@ const UserManagement = () => {
                                                     backgroundColor: 'rgba(16, 185, 129, 0.15)',
                                                     color: 'var(--success)', fontWeight: '500'
                                                 }}>
-                                                    <span style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: '#10b981', display: 'inline-block' }} />
+                                                    <span style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: 'var(--success)', display: 'inline-block' }} />
                                                     登入中
                                                 </span>
                                             ) : (
@@ -535,14 +535,14 @@ const UserManagement = () => {
                                     </div>
                                 </div>
                                 <div className="flex gap-2">
-                                    <button onClick={() => handleTestLineConfig(user)} style={{ color: '#10b981', cursor: 'pointer', background: 'none', border: 'none', padding: '8px' }} title="測試 LINE 設定">
+                                    <button onClick={() => handleTestLineConfig(user)} style={{ color: 'var(--success)', cursor: 'pointer', background: 'none', border: 'none', padding: '8px' }} title="測試 LINE 設定">
                                         <Zap size={18} />
                                     </button>
                                     <button onClick={() => handleViewDetails(user)} style={{ color: 'var(--accent-primary)', cursor: 'pointer', background: 'none', border: 'none', padding: '8px' }} title="查看詳細資料">
                                         <Eye size={18} />
                                     </button>
                                     {user.role !== 'admin' && (
-                                        <button onClick={() => handleImpersonate(user)} style={{ color: '#f59e0b', cursor: 'pointer', background: 'none', border: 'none', padding: '8px' }} title="以此使用者身份登入">
+                                        <button onClick={() => handleImpersonate(user)} style={{ color: 'var(--warning)', cursor: 'pointer', background: 'none', border: 'none', padding: '8px' }} title="以此使用者身份登入">
                                             <LogIn size={18} />
                                         </button>
                                     )}
@@ -562,7 +562,7 @@ const UserManagement = () => {
                                 gap: '1rem',
                                 marginTop: '1.5rem',
                                 padding: '1rem',
-                                backgroundColor: 'rgba(255,255,255,0.03)',
+                                backgroundColor: 'var(--surface-faint)',
                                 borderRadius: '8px'
                             }}>
                                 <div style={{ textAlign: 'center' }}>
@@ -643,7 +643,7 @@ const UserManagement = () => {
                                 <code style={{
                                     display: 'block',
                                     padding: '8px 12px',
-                                    backgroundColor: 'rgba(0,0,0,0.2)',
+                                    backgroundColor: 'var(--surface-sunken)',
                                     borderRadius: '4px',
                                     fontSize: '0.8rem',
                                     wordBreak: 'break-all',
@@ -676,7 +676,7 @@ const UserManagement = () => {
                     left: 0,
                     right: 0,
                     bottom: 0,
-                    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                    backgroundColor: 'var(--overlay)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -730,7 +730,7 @@ const UserManagement = () => {
                         <div style={{
                             padding: '1.5rem',
                             borderBottom: '1px solid var(--border-color)',
-                            backgroundColor: 'rgba(255,255,255,0.02)'
+                            backgroundColor: 'var(--surface-subtle)'
                         }}>
                             <div style={{
                                 display: 'grid',
@@ -747,15 +747,15 @@ const UserManagement = () => {
                                 </div>
                                 <div style={{ textAlign: 'center', padding: '1rem', backgroundColor: 'rgba(245, 158, 11, 0.1)', borderRadius: '8px' }}>
                                     <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>本月訊息</div>
-                                    <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#f59e0b' }}>{detailsStats.messages_this_month || 0}</div>
+                                    <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: 'var(--warning)' }}>{detailsStats.messages_this_month || 0}</div>
                                 </div>
                                 <div style={{ textAlign: 'center', padding: '1rem', backgroundColor: 'rgba(139, 92, 246, 0.1)', borderRadius: '8px' }}>
                                     <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>LINE 使用者</div>
-                                    <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#8b5cf6' }}>{detailsStats.line_users || 0}</div>
+                                    <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: 'var(--violet)' }}>{detailsStats.line_users || 0}</div>
                                 </div>
                                 <div style={{ textAlign: 'center', padding: '1rem', backgroundColor: 'rgba(236, 72, 153, 0.1)', borderRadius: '8px' }}>
                                     <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>活動日誌</div>
-                                    <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#ec4899' }}>{detailsStats.activity_logs || 0}</div>
+                                    <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: 'var(--pink)' }}>{detailsStats.activity_logs || 0}</div>
                                 </div>
                             </div>
                         </div>
@@ -1025,7 +1025,7 @@ const UserManagement = () => {
                     left: 0,
                     right: 0,
                     bottom: 0,
-                    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                    backgroundColor: 'var(--overlay)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -1054,7 +1054,7 @@ const UserManagement = () => {
                             zIndex: 1
                         }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                                <Zap size={24} style={{ color: '#10b981' }} />
+                                <Zap size={24} style={{ color: 'var(--success)' }} />
                                 <div>
                                     <h2 style={{ fontSize: '1.25rem', fontWeight: 'bold' }}>
                                         LINE 設定診斷
@@ -1207,7 +1207,7 @@ const UserManagement = () => {
                                             <code style={{
                                                 display: 'block',
                                                 padding: '8px 12px',
-                                                backgroundColor: 'rgba(0,0,0,0.2)',
+                                                backgroundColor: 'var(--surface-sunken)',
                                                 borderRadius: '4px',
                                                 fontSize: '0.8rem',
                                                 wordBreak: 'break-all',
@@ -1248,7 +1248,7 @@ const UserManagement = () => {
                     left: 0,
                     right: 0,
                     bottom: 0,
-                    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                    backgroundColor: 'var(--overlay)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -1359,7 +1359,7 @@ const UserManagement = () => {
                                                         {!u.is_suspended && isExpired && (
                                                             <span style={{
                                                                 fontSize: '0.7rem', padding: '2px 8px', borderRadius: '4px',
-                                                                backgroundColor: 'rgba(245, 158, 11, 0.2)', color: '#f59e0b'
+                                                                backgroundColor: 'rgba(245, 158, 11, 0.2)', color: 'var(--warning)'
                                                             }}>
                                                                 即將停用
                                                             </span>

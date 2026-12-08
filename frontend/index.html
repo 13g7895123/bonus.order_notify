@@ -5,6 +5,17 @@
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>order_notify</title>
+    <script>
+      // Apply the saved theme before React mounts to avoid a flash of the wrong theme.
+      (function () {
+        var pref = 'system';
+        try { pref = localStorage.getItem('theme') || 'system'; } catch (e) { /* storage unavailable */ }
+        var resolved = pref === 'light' || pref === 'dark'
+          ? pref
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', resolved);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

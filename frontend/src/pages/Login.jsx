@@ -5,6 +5,7 @@ import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import Card from '../components/ui/Card';
 import { Send } from 'lucide-react';
+import ThemeToggle from '../components/ThemeToggle';
 
 const Login = () => {
     const [username, setUsername] = useState('');
@@ -31,6 +32,7 @@ const Login = () => {
             alignItems: 'center',
             backgroundColor: 'var(--bg-primary)'
         }}>
+            <ThemeToggle style={{ position: 'fixed', top: '1rem', right: '1rem' }} />
             <Card style={{ width: '400px', padding: '2.5rem' }}>
                 <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
                     <div style={{
