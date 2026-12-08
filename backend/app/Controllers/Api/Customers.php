@@ -38,6 +38,13 @@ class Customers extends ResourceController
         }
 
         $customers = $builder->orderBy('customers.created_at', 'DESC')->get()->getResultArray();
+
+        // custom_name_edited 一律以整數 0／1 回傳，供前端判斷「已改暱稱」
+        foreach ($customers as &$customer) {
+            $customer['custom_name_edited'] = (int)($customer['custom_name_edited'] ?? 0);
+        }
+        unset($customer);
+
         return $this->respond($customers);
     }
 
@@ -55,6 +62,11 @@ class Customers extends ResourceController
 
         $db = \Config\Database::connect();
 
+        // custom_name 正規化：trim 後的空字串視同未設定
+        $customName = isset($json->custom_name) && $json->custom_name !== null
+            ? trim((string)$json->custom_name)
+            : null;
+
         // Check if update or create
         if (isset($json->id) && $json->id) {
             // Verify ownership before update
@@ -63,9 +75,21 @@ class Customers extends ResourceController
                 return $this->failNotFound('Customer not found');
             }
 
+            // 依 SPEC：非空且與原值不同 → 1；空字串／null → 0；相同則維持原標記
+            $customNameEdited = (int)($existing['custom_name_edited'] ?? 0);
+            if ($customName === null || $customName === '') {
+                $customNameEdited = 0;
+            } else {
+                $existingName = $existing['custom_name'] !== null ? trim((string)$existing['custom_name']) : null;
+                if ($customName !== $existingName) {
+                    $customNameEdited = 1;
+                }
+            }
+
             $data = [
                 'line_uid' => $json->line_uid,
-                'custom_name' => $json->custom_name ?? null,
+                'custom_name' => $customName,
+                'custom_name_edited' => $customNameEdited,
                 'updated_at' => date('Y-m-d H:i:s')
             ];
             $db->table('customers')->where('id', $json->id)->update($data);
@@ -74,7 +98,8 @@ class Customers extends ResourceController
             $data = [
                 'user_id' => $userId,
                 'line_uid' => $json->line_uid,
-                'custom_name' => $json->custom_name ?? null,
+                'custom_name' => $customName,
+                'custom_name_edited' => ($customName !== null && $customName !== '') ? 1 : 0,
                 'created_at' => date('Y-m-d H:i:s')
             ];
             $db->table('customers')->insert($data);
