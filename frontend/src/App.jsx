@@ -6,6 +6,7 @@ import Templates from './pages/Templates';
 import Customers from './pages/Customers';
 import SendNotification from './pages/SendNotification';
 import Settings from './pages/Settings';
+import SystemSettings from './pages/SystemSettings';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import LineUsers from './pages/LineUsers';
@@ -47,6 +48,7 @@ function AppRoutes() {
       <Route path="/send" element={<ProtectedRoute><SendNotification /></ProtectedRoute>} />
       <Route path="/line-users" element={<ProtectedRoute><LineUsers /></ProtectedRoute>} />
       <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+      <Route path="/system-settings" element={<ProtectedRoute><SystemSettings /></ProtectedRoute>} />
       <Route path="/invite" element={<ProtectedRoute><InviteUsers /></ProtectedRoute>} />
       <Route path="/users" element={<ProtectedRoute><UserManagement /></ProtectedRoute>} />
       <Route path="/applications" element={<ProtectedRoute><UserApplications /></ProtectedRoute>} />

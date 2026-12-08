@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, FileText, Users, Send, Settings, LogOut, MessageCircle, Shield, Activity, UserPlus, UserX, Webhook, BarChart2, AlertOctagon, KeyRound, HardDrive } from 'lucide-react';
+import { LayoutDashboard, FileText, Users, Send, Settings, LogOut, MessageCircle, Shield, Activity, UserPlus, UserX, Webhook, BarChart2, AlertOctagon, KeyRound, HardDrive, SlidersHorizontal } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import ThemeToggle from './ThemeToggle';
@@ -22,6 +22,7 @@ const Sidebar = () => {
         { path: '/settings', icon: <Settings size={20} />, label: '個人設定' },
         // 管理員專用功能（不在模擬狀態時才顯示）
         ...(user?.role === 'admin' && !user?.impersonating ? [
+            { path: '/system-settings', icon: <SlidersHorizontal size={20} />, label: '系統設定' },
             { path: '/users', icon: <Shield size={20} />, label: '使用者管理' },
             { path: '/user-send-stats', icon: <BarChart2 size={20} />, label: '發送統計' },
             { path: '/duplicate-send-logs', icon: <AlertOctagon size={20} />, label: '重複發送攔截' },
@@ -57,9 +58,10 @@ const Sidebar = () => {
             borderRight: '1px solid var(--border-color)',
             padding: '1.5rem',
             display: 'flex',
-            flexDirection: 'column'
+            flexDirection: 'column',
+            flexShrink: 0
         }}>
-            <div style={{ marginBottom: '2rem', fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--accent-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <div style={{ flexShrink: 0, marginBottom: '2rem', fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--accent-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <Send size={24} />
                 NotifyHub
             </div>
@@ -72,7 +74,8 @@ const Sidebar = () => {
                     borderRadius: '8px',
                     padding: '12px',
                     marginBottom: '1rem',
-                    fontSize: '0.85rem'
+                    fontSize: '0.85rem',
+                    flexShrink: 0
                 }}>
                     <div style={{ color: 'var(--warning)', fontWeight: '600', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <UserX size={16} />
@@ -101,7 +104,7 @@ const Sidebar = () => {
                 </div>
             )}
 
-            <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', flex: 1, minHeight: 0, overflowY: 'auto' }}>
                 {navItems.map((item) => (
                     <NavLink
                         key={item.path}
@@ -124,7 +127,7 @@ const Sidebar = () => {
                     </NavLink>
                 ))}
             </nav>
-            <div style={{ marginTop: 'auto', borderTop: '1px solid var(--border-color)', paddingTop: '1rem' }}>
+            <div style={{ flexShrink: 0, marginTop: 'auto', borderTop: '1px solid var(--border-color)', paddingTop: '1rem' }}>
                 {/* User Info */}
                 {user && (
                     <div style={{
